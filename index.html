@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nova AI</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1b1b1b;
+      --surface-2: #242424;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ececec;
+      --muted: #969696;
+      --accent: #e5e5e5;
+      --danger: #e11d48;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button:focus, button:focus-visible, input:focus, select:focus, textarea:focus { outline: none !important; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+    .app-shell {
+      display: flex; flex-direction: column; height: 100dvh; max-width: 820px;
+      margin: 0 auto; position: relative; background: var(--bg);
+    }
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: var(--bg);
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .brand-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .icon-btn {
+      width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: #d4d4d4; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn svg, .attach-btn svg, .send-btn svg, .mini-act svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-btn:hover { background: #303030; color: #ffffff; }
+    .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-dot {
+      display: inline-flex; align-items: center;
+      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; cursor: pointer;
+    }
+    .status-dot.live { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .status-dot.loading { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.32); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .llm-banner {
+      display: flex; align-items: center; gap: 10px; padding: 7px 14px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 11.5px; color: #d4d4d4; flex-shrink: 0;
+    }
+    .llm-banner.hidden { display: none; }
+    .llm-progress-track {
+      width: 100%; height: 6px; border-radius: 999px; background: #2c2c2c; overflow: hidden;
+    }
+    .llm-progress-fill {
+      height: 100%; width: 0%; background: #e5e5e5; border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .llm-box {
+      background: #202020; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .llm-box-title { font-size: 12px; font-weight: 800; color: var(--text); }
+    .llm-status-txt { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+      padding: 7px 12px; background: var(--bg); border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      padding: 7px 4px; border-radius: 999px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mode-btn:hover { background: var(--surface); color: var(--text); }
+    .mode-btn.active {
+      background: #262626; color: #ffffff; border-color: transparent;
+    }
+
+    /* Chat Area */
+    .chat-scroll {
+      flex: 1; overflow-y: auto; padding: 14px 12px 18px; display: flex; flex-direction: column; gap: 14px;
+      scroll-behavior: smooth;
+    }
+    .empty-state {
+      margin: auto 0; padding: 14px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .empty-title { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+    .starter-grid {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+      width: 100%; max-width: 500px; margin-top: 4px;
+    }
+    .starter-card {
+      text-align: center; padding: 8px 13px; border-radius: 12px; background: var(--surface);
+      border: 1px solid var(--border); color: #d4d4d4; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .starter-card:hover { background: var(--surface-2); color: #ffffff; }
+
+    /* Message Bubbles */
+    .msg-row { display: flex; flex-direction: column; gap: 4px; max-width: 90%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.ai { align-self: flex-start; align-items: flex-start; }
+    .msg-meta { font-size: 10.5px; color: var(--muted); padding: 0 4px; }
+    .msg-bubble {
+      padding: 10px 14px; border-radius: 14px; font-size: 13.8px; line-height: 1.56;
+      word-wrap: break-word; overflow-wrap: break-word;
+    }
+    .msg-row.user .msg-bubble {
+      background: #262626; color: #f5f5f5; border: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom-right-radius: 5px;
+    }
+    .msg-row.ai .msg-bubble {
+      background: transparent; border: none; padding: 4px 4px; color: var(--text);
+    }
+    .msg-bubble p { margin: 0 0 8px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul { margin: 4px 0 8px; padding-left: 18px; }
+    .msg-bubble li { margin-bottom: 4px; }
+    .msg-bubble code {
+      background: #222222; border: 1px solid var(--border);
+      padding: 1px 5px; border-radius: 5px; font-size: 12.2px; font-family: ui-monospace, monospace;
+    }
+    .msg-img {
+      max-width: 220px; max-height: 220px; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 6px; display: block; object-fit: cover;
+    }
+    .msg-actions { display: flex; gap: 6px; padding-left: 2px; }
+    .mini-act {
+      background: transparent; border: none; color: var(--muted); font-size: 11px;
+      cursor: pointer; padding: 2px 6px; border-radius: 6px;
+    }
+    .mini-act:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Typing Indicator */
+    .typing-dots { display: inline-flex; gap: 5px; align-items: center; padding: 6px 2px; }
+    .typing-dots span {
+      width: 6px; height: 6px; border-radius: 50%; background: #a3a3a3;
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes bounce {
+      0%, 80%, 100% { opacity: 0.28; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-4px); }
+    }
+
+    /* Composer */
+    .composer-wrap {
+      flex-shrink: 0; background: var(--bg); padding: 8px 12px 14px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .quick-chips {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+    }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: #b5b5b5; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .chip-btn:hover { background: var(--surface-2); color: #ffffff; }
+    .attach-preview {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px; font-size: 11.5px; color: #d4d4d4;
+    }
+    .attach-preview.hidden { display: none; }
+    .attach-preview img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; }
+    .attach-remove {
+      margin-left: auto; background: transparent; border: none; color: #969696;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 3px 7px; border-radius: 6px;
+    }
+    .attach-remove:hover { background: var(--surface-2); color: #ffffff; }
+
+    .input-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px; padding: 10px 12px; height: 74px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36);
+    }
+    .attach-btn {
+      width: 38px; height: 38px; padding: 0; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: #b5b5b5;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .attach-btn:hover { background: #303030; color: #ffffff; }
+    textarea#promptInput {
+      flex: 1; background: transparent; border: none; outline: none; resize: none;
+      color: var(--text); font-family: inherit; font-size: 14.5px; line-height: 1.45;
+      height: 52px; max-height: 52px; overflow-y: auto; padding: 4px 2px;
+    }
+    textarea#promptInput::placeholder { color: #7a7a7a; }
+    .send-btn {
+      width: 38px; height: 38px; padding: 0; border-radius: 11px; border: none;
+      background: #e5e5e5; color: #121212;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Drawer & Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px); z-index: 40; display: flex;
+    }
+    .backdrop.hidden { display: none; }
+    .drawer {
+      width: 280px; max-width: 82vw; height: 100%; background: var(--surface);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; gap: 10px;
+    }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; }
+    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .chat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 9px 10px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid transparent; cursor: pointer; font-size: 12px;
+    }
+    .chat-item.active { border-color: transparent; background: #2c2c2c; }
+    .chat-item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .del-chat { background: transparent; border: none; color: #8a8a8a; cursor: pointer; font-size: 11px; font-weight: 600; padding: 2px 6px; }
+    .del-chat:hover { color: var(--danger); }
+
+    .modal-center { align-items: center; justify-content: center; padding: 14px; }
+    .modal-card {
+      width: 100%; max-width: 440px; max-height: 88dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; font-family: inherit; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--border); }
+    .help-box {
+      font-size: 11.5px; color: #b5b5b5; background: #222222;
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; line-height: 1.48;
+    }
+    .btn-primary {
+      padding: 10px 14px; border-radius: 10px; border: none; background: #e5e5e5;
+      color: #121212; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-ghost {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .toast {
+      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+      background: #2b2b2b; color: #f5f5f5; border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <button id="openDrawerBtn" class="icon-btn" type="button" aria-label="Sohbetler"><svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+        <div style="min-width:0;">
+          <div id="brandName" class="brand-title">Nova AI</div>
+        </div>
+        <button id="apiStatusPill" type="button" class="status-dot" title="Yapay Zekâ Motoru Ayarları">Hızlı Motor</button>
+      </div>
+      <div class="top-actions">
+        <button id="newChatTopBtn" class="icon-btn" type="button" title="Yeni Sohbet"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <button id="openSettingsBtn" class="icon-btn" type="button" title="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+    </header>
+
+    <nav class="mode-bar" aria-label="Asistan Modları">
+      <button type="button" class="mode-btn active" data-mode="study">Ders</button>
+      <button type="button" class="mode-btn" data-mode="story">Kurgu</button>
+      <button type="button" class="mode-btn" data-mode="roleplay">Rol Yap</button>
+      <button type="button" class="mode-btn" data-mode="general">Genel</button>
+    </nav>
+
+    <div id="llmTopBanner" class="llm-banner hidden">
+      <span id="llmTopBannerText" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Bağımsız model hazırlanıyor...</span>
+      <span id="llmTopBannerPct" style="font-weight:700;color:#ffffff;">0%</span>
+    </div>
+
+    <main id="chatScroll" class="chat-scroll"></main>
+
+    <footer class="composer-wrap">
+      <div id="quickChips" class="quick-chips"></div>
+      <div id="attachPreview" class="attach-preview hidden">
+        <img id="attachThumb" alt="Eklenen görsel" />
+        <span id="attachName">Görsel eklendi</span>
+        <button id="removeAttachBtn" class="attach-remove" type="button">Kaldır</button>
+      </div>
+      <div class="input-row">
+        <button id="attachImgBtn" class="attach-btn" type="button" title="Soru fotoğrafı ekle"><svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+        <input id="attachImgInput" type="file" accept="image/*" style="display:none;" />
+        <textarea id="promptInput" rows="1" placeholder="Bir soru, denklem veya fikir yaz..."></textarea>
+        <button id="sendBtn" class="send-btn" type="button" aria-label="Gönder"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sidebar Drawer -->
+  <div id="drawerBackdrop" class="backdrop hidden">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <strong style="font-size:14px;">Sohbetlerim</strong>
+        <button id="closeDrawerBtn" class="icon-btn" type="button" style="width:30px;height:30px;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <button id="drawerNewChatBtn" class="btn-primary" type="button" style="width:100%;">Yeni Sohbet</button>
+      <div id="chatList" class="chat-list"></div>
+      <div style="display:flex;gap:6px;border-top:1px solid var(--border);padding-top:10px;">
+        <button id="exportChatsBtn" class="btn-ghost" type="button" style="flex:1;font-size:11px;">Yedekle</button>
+        <button id="importChatsBtn" class="btn-ghost" type="button" style="flex:1;font-size:11px;">Yükle</button>
+        <input id="importChatsInput" type="file" accept="application/json,.json" style="display:none;" />
+      </div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsBackdrop" class="backdrop modal-center hidden">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong style="font-size:15px;">Asistan Ayarları</strong>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" style="width:30px;height:30px;"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+
+      <div class="field">
+        <label for="setAiName">Asistanının Adı</label>
+        <input id="setAiName" type="text" maxlength="24" placeholder="Nova AI" />
+      </div>
+
+      <div class="field">
+        <label for="setTone">Konuşma Tarzı</label>
+        <select id="setTone">
+          <option value="kanka">Samimi ve arkadaşça</option>
+          <option value="balanced">Dengeli ve net</option>
+          <option value="academic">Ciddi ve akademik</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="setMemory">Kişisel Hafıza (İsteğe Bağlı)</label>
+        <textarea id="setMemory" rows="2" placeholder="Örn: 11. sınıf Sayısal öğrencisiyim, Kalevra adında bir roman yazıyorum."></textarea>
+      </div>
+
+      <div class="llm-box">
+        <div class="llm-box-title">Bağımsız YZ Motoru (Anahtarsız · Tarayıcı İçi)</div>
+        <div class="field" style="margin:0;">
+          <label for="setLocalModel">Cihaza İndirilecek Açık Kaynak Model</label>
+          <select id="setLocalModel">
+            <option value="Qwen3-0.6B-q4f16_1-MLC">Qwen3 0.6B (En Hafif · ~335 MB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B (En Uyumlu · ~695 MB)</option>
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B (Türkçe Güçlü · ~1 GB)</option>
+          </select>
+        </div>
+        <div id="webLlmProgressWrap" style="display:none;flex-direction:column;gap:5px;">
+          <div class="llm-progress-track"><div id="webLlmProgressBar" class="llm-progress-fill"></div></div>
+        </div>
+        <div id="webLlmStatusText" class="llm-status-txt">Model henüz yüklenmedi. Bir kez indirildiğinde tarayıcı önbelleğinde saklanır ve anahtar olmadan çalışır.</div>
+        <div style="display:flex;gap:8px;">
+          <button id="loadWebLlmBtn" class="btn-primary" type="button" style="flex:1;font-size:12px;">Modeli İndir ve Başlat</button>
+          <button id="unloadWebLlmBtn" class="btn-ghost" type="button" style="display:none;font-size:12px;">Durdur</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="setModel">İsteğe Bağlı Bulut Modeli (Gemini)</label>
+        <select id="setModel">
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash (Hızlı ve güçlü)</option>
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash (Alternatif)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="setApiKey">İsteğe Bağlı Gemini API Anahtarı</label>
+        <input id="setApiKey" type="password" placeholder="AIza... (boş bırakılabilir)" autocomplete="off" />
+      </div>
+
+      <div class="help-box">
+        <strong>Nasıl Çalışır?</strong><br />
+        1) <strong>Bağımsız YZ:</strong> Yukarıdaki butona basınca açık kaynaklı model tarayıcına (WebGPU) iner; anahtarsız ve tamamen bağımsız sohbet eder.<br />
+        2) <strong>Hızlı Motor:</strong> Model indirmeden de denklem, trigonometri, fizik/kimya, mini test ve sahne analizi anında çalışır.<br />
+        3) <strong>İsteğe Bağlı Bulut:</strong> Fotoğraflı soru çözümü istersen Gemini anahtarı ekleyebilirsin.
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="cancelSettingsBtn" class="btn-ghost" type="button">İptal</button>
+        <button id="saveSettingsBtn" class="btn-primary" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_CFG = 'nova_ai_cfg_v2';
+      const STORAGE_CHATS = 'nova_ai_chats_v2';
+
+      const MODE_META = {
+        study: {
+          title: 'Ders Koçu',
+          placeholder: 'Denklem, fizik/kimya sorusu veya konu yaz...',
+          chips: [
+            { label: 'Mini Test', text: 'Bana 3 soruluk 11. sınıf Sayısal mini test çıkar.' },
+            { label: 'Denklem Çöz', text: '2x^2 - 5x + 2 = 0 denklemini çöz' },
+            { label: 'Trigonometri', text: 'sin(150) + cos(120) + tan(45) kaçtır?' },
+            { label: 'Fizik Formülü', text: 'Serbest düşmede 4 saniyede kaç metre düşer?' }
+          ],
+          starters: [
+            { title: 'x^2 - 5x + 6 = 0 çöz', prompt: 'x^2 - 5x + 6 = 0 denklemini adım adım çöz' },
+            { title: 'sin(150) + cos(120) hesapla', prompt: 'sin(150) + cos(120) işlemini adım adım çöz' },
+            { title: 'Bağıl hız sorusu çöz', prompt: 'Aynı yönde 10 m/s ve 28 m/s hızla giden araçların bağıl hızı kaçtır?' },
+            { title: '3 soruluk mini test', prompt: 'Bana 3 soruluk 11. sınıf Sayısal mini test çıkar.' }
+          ],
+          systemPrompt: 'Sen 11. sınıf Sayısal öğrencisine yardım eden kapsamlı bir ders koçusun. Konuları ve soruları yüzeysel geçmeden; temel mantığını, formülün nereden geldiğini, her işlem adımını ve dikkat edilmesi gereken tuzakları detaylıca anlat, sonunda pekiştirici 1 örnek ver.'
+        },
+        story: {
+          title: 'Kurgu Ortağı',
+          placeholder: 'Sahneni yapıştır, analiz edelim veya yeni fikir üretelim...',
+          chips: [
+            { label: 'Metin Analizi', text: 'Aşağıdaki sahneyi ritim, tekrar ve diyalog açısından analiz et:\n' },
+            { label: 'Plot Twist', text: 'Gizem romanı için önceden ipucu bırakılabilecek 3 plot twist fikri ver.' },
+            { label: 'Açılış Sahnesi', text: 'Karanlık, yağmurlu bir şehirde geçen güçlü bir açılış paragrafı kurgula.' }
+          ],
+          starters: [
+            { title: 'Sahne metni analiz et', prompt: 'Yazdığım bir bölüm parçasını atacağım; cümle uzunluğu, tekrar kelimeler ve gerilim ritmini analiz et.' },
+            { title: 'Plot twist fikirleri', prompt: 'Gizem romanı için önceden ipucu bırakılabilecek 3 plot twist fikri ver.' },
+            { title: 'Kötü karakter derinliği', prompt: 'Kötü karakterin kendini haklı göreceği 3 güçlü motivasyon öner.' },
+            { title: 'Karanlık açılış sahnesi', prompt: 'Sisli bir liman şehrinde başlayan kısa bir gerilim açılış sahnesi kurgula.' }
+          ],
+          systemPrompt: 'Sen deneyimli bir roman editörü ve kurgu ortağın. Atmosfer, gerilim, diyalog doğallığı ve zaman/mekân tutarlılığı konusunda somut, dürüst geri bildirim ver.'
+        },
+        roleplay: {
+          title: 'Rol Yapma',
+          placeholder: 'Karakterini, sahneyi veya ilk repliğini yaz...',
+          chips: [
+            { label: 'Dedektif Sorgusu', text: 'Dedektif sorgusu başlat: sen başkomisersin, ben şüpheliyim.' },
+            { label: 'Basın Toplantısı', text: 'Basın toplantısı başlat: sen sert bir gazetecisin, ben teknik direktörüm.' },
+            { label: 'Uzay Üssü Krizi', text: 'Uzay üssü krizi başlat: sen istasyon yapay zekâsısın, ben kaptanım.' }
+          ],
+          starters: [
+            { title: 'Dedektif sorgusu başlat', prompt: 'Dedektif sorgusu başlat: sen başkomisersin, ben şüpheliyim.' },
+            { title: 'Basın toplantısı başlat', prompt: 'Basın toplantısı başlat: sen sert bir gazetecisin, ben teknik direktörüm.' },
+            { title: 'Uzay üssü krizi başlat', prompt: 'Uzay üssü krizi başlat: sen istasyon yapay zekâsısın, ben kaptanım.' },
+            { title: 'Kendi sahneni kur', prompt: 'Kendi karakterimi ve dünyamı anlatacağım, role girmeye hazır mısın?' }
+          ],
+          systemPrompt: 'Sen yaratıcı bir rol yapma partnerisin. Belirlenen karakterin ve ortamın atmosferini derinlemesine betimleyerek, 2-3 paragraflık sürükleyici ve detaylı sahnelerle rolü ilerlet; standart güvenlik ilkelerine her zaman uy.'
+        },
+        general: {
+          title: 'Genel Asistan',
+          placeholder: 'Aklındaki fikri, soruyu veya planı yaz...',
+          chips: [
+            { label: 'Plan Çıkar', text: 'Bunun için adım adım kısa bir plan çıkar: ' },
+            { label: 'Fikir Üret', text: 'Şu konuda 3 sade ve uygulanabilir fikir ver: ' },
+            { label: 'Objektif Yorumla', text: 'Şu fikrimi artıları ve eksileriyle objektif değerlendir: ' }
+          ],
+          starters: [
+            { title: 'Haftalık çalışma planı', prompt: '11. sınıf Sayısal öğrencisi için hem okula hem projelere zaman kalan gerçekçi bir çalışma düzeni öner.' },
+            { title: 'Uygulama arayüz fikri', prompt: 'Öğrenciler için sade, karanlık temalı bir mobil uygulama arayüzü nasıl tasarlanır?' },
+            { title: 'Hızlı hesap yap', prompt: '(45 * 12) + sqrt(144) - 2^5 kaçtır?' },
+            { title: 'Yeni oyun mekaniği', prompt: 'Telefonda 3 dakikada oynanabilecek risk-ödül dengeli bir mini oyun mekaniği öner.' }
+          ],
+          systemPrompt: 'Sen zeki, dürüst ve derinlikli bir kişisel asistansın. Sorulara tek cümlelik kısa cevaplar yerine konunun artılarını, eksilerini, somut örneklerini ve uygulanabilir adımlarını kapsayan doyurucu cevaplar ver.'
+        }
+      };
+
+      const TONE_INSTRUCTIONS = {
+        kanka: 'Samimi, doğal ve arkadaşça (kanka) bir Türkçe ile konuş; yapay övgü kullanma.',
+        balanced: 'Sade, net ve anlaşılır bir Türkçe kullan.',
+        academic: 'Ciddi, düzenli ve akademik bir Türkçe üslubu kullan.'
+      };
+
+      let cfg = { name: 'Nova AI', tone: 'kanka', memory: '11. sınıf Sayısal öğrencisi', localModel: 'Llama-3.2-1B-Instruct-q4f32_1-MLC', model: 'gemini-2.5-flash', apiKey: '' };
+      let chats = [];
+      let activeChatId = null;
+      let activeMode = 'study';
+      let isBusy = false;
+      let pendingImage = null; // { dataUrl, base64, mimeType, name }
+      let pendingQuiz = null; // { questions: [{q, ans, explain}] }
+      let webLlmEngine = null;
+      let webLlmModelLoaded = null;
+      let webLlmLoading = false;
+      let webLlmProgressPct = 0;
+
+      function loadState() {
+        try {
+          const rawCfg = localStorage.getItem(STORAGE_CFG);
+          if (rawCfg) cfg = Object.assign(cfg, JSON.parse(rawCfg));
+          const rawChats = localStorage.getItem(STORAGE_CHATS);
+          if (rawChats) chats = JSON.parse(rawChats) || [];
+        } catch (_) {}
+        if (!Array.isArray(chats) || !chats.length) {
+          createNewChat('study', false);
+        } else {
+          activeChatId = chats[0].id;
+          activeMode = chats[0].mode || 'study';
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+          localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+        } catch (_) {}
+      }
+
+      function getActiveChat() {
+        return chats.find(c => c.id === activeChatId) || chats[0];
+      }
+
+      function createNewChat(mode, shouldRender) {
+        const m = mode || activeMode || 'study';
+        const chat = {
+          id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+          title: 'Yeni Sohbet',
+          mode: m,
+          rpTheme: null,
+          rpTurn: 0,
+          createdAt: Date.now(),
+          messages: []
+        };
+        chats.unshift(chat);
+        activeChatId = chat.id;
+        activeMode = m;
+        pendingQuiz = null;
+        saveState();
+        if (shouldRender !== false) renderAll();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function formatMarkdown(text) {
+        const safe = escapeHtml(text);
+        const lines = safe.split('\n');
+        let html = '';
+        let inList = false;
+        for (let i = 0; i < lines.length; i++) {
+          let line = lines[i].trim();
+          line = line
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>');
+          if (/^[-*]\s+/.test(line)) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            html += '<li>' + line.replace(/^[-*]\s+/, '') + '</li>';
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            if (line) html += '<p>' + line + '</p>';
+          }
+        }
+        if (inList) html += '</ul>';
+        return html || '<p></p>';
+      }
+
+      // =========================================================================
+      // BUILT-IN OFFLINE SOLVER ENGINE (Safe Math, Equations, Physics, Chem, Story, RP)
+      // =========================================================================
+      function safeEvalMath(expr) {
+        const clean = expr
+          .replace(/,/g, '.')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/°/g, '')
+          .replace(/\bpi\b/gi, String(Math.PI));
+
+        const tokens = [];
+        let i = 0;
+        while (i < clean.length) {
+          const ch = clean[i];
+          if (/\s/.test(ch)) { i++; continue; }
+          if (/[0-9.]/.test(ch)) {
+            let num = '';
+            while (i < clean.length && /[0-9.]/.test(clean[i])) num += clean[i++];
+            tokens.push({ type: 'num', val: parseFloat(num) });
+            continue;
+          }
+          if (/[a-zA-Z]/.test(ch)) {
+            let fn = '';
+            while (i < clean.length && /[a-zA-Z]/.test(clean[i])) fn += clean[i++];
+            tokens.push({ type: 'fn', val: fn.toLowerCase() });
+            continue;
+          }
+          if ('+-*/^()'.includes(ch)) {
+            tokens.push({ type: 'op', val: ch });
+            i++; continue;
+          }
+          return null;
+        }
+        if (!tokens.length) return null;
+
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const next = () => tokens[pos++];
+
+        function parseExpr() {
+          let left = parseTerm();
+          while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+            const op = next().val;
+            const right = parseTerm();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+        function parseTerm() {
+          let left = parsePower();
+          while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/')) {
+            const op = next().val;
+            const right = parsePower();
+            if (op === '/' && Math.abs(right) < 1e-12) throw new Error('Sıfıra bölme');
+            left = op === '*' ? left * right : left / right;
+          }
+          return left;
+        }
+        function parsePower() {
+          let base = parseUnary();
+          if (peek() && peek().type === 'op' && peek().val === '^') {
+            next();
+            const exp = parsePower();
+            return Math.pow(base, exp);
+          }
+          return base;
+        }
+        function parseUnary() {
+          if (peek() && peek().type === 'op' && peek().val === '-') { next(); return -parseUnary(); }
+          if (peek() && peek().type === 'op' && peek().val === '+') { next(); return parseUnary(); }
+          return parsePrimary();
+        }
+        function parsePrimary() {
+          const t = peek();
+          if (!t) throw new Error('Eksik ifade');
+          if (t.type === 'num') { next(); return t.val; }
+          if (t.type === 'fn') {
+            const fn = next().val;
+            if (!peek() || peek().val !== '(') throw new Error('Parantez gerekli');
+            next();
+            const arg = parseExpr();
+            if (!peek() || peek().val !== ')') throw new Error('Parantez kapatılmadı');
+            next();
+            const rad = (arg * Math.PI) / 180;
+            if (fn === 'sin') return Math.sin(rad);
+            if (fn === 'cos') return Math.cos(rad);
+            if (fn === 'tan') return Math.tan(rad);
+            if (fn === 'cot') return 1 / Math.tan(rad);
+            if (fn === 'sqrt' || fn === 'kok') return Math.sqrt(arg);
+            if (fn === 'abs') return Math.abs(arg);
+            if (fn === 'log') return Math.log10(arg);
+            if (fn === 'ln') return Math.log(arg);
+            throw new Error('Bilinmeyen fonksiyon');
+          }
+          if (t.type === 'op' && t.val === '(') {
+            next();
+            const val = parseExpr();
+            if (!peek() || peek().val !== ')') throw new Error('Parantez kapatılmadı');
+            next();
+            return val;
+          }
+          throw new Error('Geçersiz ifade');
+        }
+        try {
+          const res = parseExpr();
+          if (pos !== tokens.length || !Number.isFinite(res)) return null;
+          return Math.abs(res) < 1e-10 ? 0 : Number(res.toFixed(6));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function solveQuadratic(text) {
+        const s = text.replace(/\s+/g, '').replace(/−/g, '-').replace(/²/g, '^2');
+        const m = s.match(/([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*x)?([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)/i);
+        if (!m) return null;
+        const parseCoef = (str) => {
+          if (str === '' || str === '+') return 1;
+          if (str === '-') return -1;
+          return parseFloat(str);
+        };
+        const a = parseCoef(m[1]);
+        const b = m[2] ? parseCoef(m[2].replace(/x/i, '')) : 0;
+        const c = (m[3] ? parseFloat(m[3]) : 0) - parseFloat(m[4]);
+        if (!a || !Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c)) return null;
+
+        const delta = b * b - 4 * a * c;
+        let out = `**2. Dereceden Denklem Çözümü**\n\n- Standart form: \`${a}x^2 ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)}x ${c >= 0 ? '+ ' + c : '- ' + Math.abs(c)} = 0\`\n- Katsayılar: \`a = ${a}\`, \`b = ${b}\`, \`c = ${c}\`\n- Diskriminant: \`Delta = b^2 - 4ac = (${b})^2 - 4(${a})(${c}) = ${Number(delta.toFixed(4))}\`\n`;
+        if (delta > 0) {
+          const sq = Math.sqrt(delta);
+          const x1 = Number(((-b + sq) / (2 * a)).toFixed(4));
+          const x2 = Number(((-b - sq) / (2 * a)).toFixed(4));
+          out += `- \`Delta > 0\` olduğu için iki farklı reel kök vardır:\n- \`x1 = ${x1}\` ve \`x2 = ${x2}\`\n- Kökler toplamı: \`${Number((-b / a).toFixed(4))}\` | Kökler çarpımı: \`${Number((c / a).toFixed(4))}\``;
+        } else if (Math.abs(delta) < 1e-9) {
+          const x0 = Number((-b / (2 * a)).toFixed(4));
+          out += `- \`Delta = 0\` olduğu için çakışık tek reel kök vardır: \`x = ${x0}\``;
+        } else {
+          out += `- \`Delta < 0\` olduğu için reel kök yoktur (kökler karmaşık sayı kümesindedir).`;
+        }
+        return out;
+      }
+
+      function solveLinear(text) {
+        const s = text.replace(/\s+/g, '').replace(/−/g, '-');
+        const m = s.match(/^[^=]*?([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)$/i);
+        if (!m || s.includes('^2')) return null;
+        const a = (m[1] === '' || m[1] === '+') ? 1 : (m[1] === '-' ? -1 : parseFloat(m[1]));
+        const b = m[2] ? parseFloat(m[2]) : 0;
+        const rhs = parseFloat(m[3]);
+        if (!a || !Number.isFinite(a)) return null;
+        const x = Number(((rhs - b) / a).toFixed(4));
+        return `**1. Dereceden Denklem Çözümü**\n\n- Denklem: \`${a}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)} = ${rhs}\`\n- Sabit terimi karşıya atalım: \`${a}x = ${Number((rhs - b).toFixed(4))}\`\n- Her iki tarafı \`${a}\` ile bölelim: **\`x = ${x}\`**`;
+      }
+
+      function solvePhysicsAndChem(text) {
+        const low = text.toLowerCase();
+        const nums = (text.match(/-?\d+(?:[.,]\d+)?/g) || []).map(n => parseFloat(n.replace(',', '.')));
+
+        // Bağıl hız
+        if (low.includes('bağıl') || low.includes('bagil')) {
+          if (nums.length >= 2) {
+            const v1 = nums[0], v2 = nums[1];
+            const opp = low.includes('zıt') || low.includes('zit') || low.includes('karşılıklı');
+            const res = opp ? Math.abs(v1 + v2) : Math.abs(v2 - v1);
+            return `**Fizik · Bağıl Hız Çözümü**\n\n- Formül: \`v_bağıl = v_gözlenen - v_gözlemci\`\n- Yön durumu: ${opp ? 'Zıt yönlü hareket (hızlar toplanır)' : 'Aynı yönlü hareket (hızların farkı alınır)'}\n- Hesap: ${opp ? `\`${v1} + ${v2} = ${res} m/s\`` : `\`|${v2} - ${v1}| = ${res} m/s\``}\n- **Sonuç: \`${res} m/s\`**`;
+          }
+          return `**Fizik · Bağıl Hareket Özeti**\n\n- Temel formül: \`v_bağıl = v_gözlenen - v_gözlemci\` (vektörel çıkarma).\n- Aynı yönde gidiyorlarsa hızların farkı, zıt yönde gidiyorlarsa hızların toplamı alınır.\n- Örnek sayıları verirsen (örn: "aynı yönde 12 ve 30 m/s bağıl hız") hemen hesaplayayım.`;
+        }
+        // Serbest düşme
+        if (low.includes('serbest düşme') || low.includes('serbest dusme') || (low.includes('saniye') && low.includes('düşer'))) {
+          if (nums.length >= 1) {
+            const t = nums[0];
+            const h = 5 * t * t;
+            const v = 10 * t;
+            return `**Fizik · Serbest Düşme Çözümü (g = 10 m/s^2)**\n\n- Süre: \`t = ${t} s\`\n- Alınan yol: \`h = 1/2 * g * t^2 = 5 * (${t})^2 = ${h} m\`\n- Yere çarpma hızı: \`v = g * t = 10 * ${t} = ${v} m/s\`\n- **Sonuç:** \`${h} metre\` düşer, hızı \`${v} m/s\` olur.`;
+          }
+        }
+        // Newton F = m*a
+        if ((low.includes('kuvvet') || low.includes('newton')) && (low.includes('kütle') || low.includes('ivme')) && nums.length >= 2) {
+          const m = nums[0], a = nums[1];
+          return `**Fizik · Newton'un 2. Yasası**\n\n- Formül: \`F_net = m * a\`\n- Hesap: \`${m} * ${a} = ${Number((m * a).toFixed(3))} N\`\n- **Sonuç: \`${Number((m * a).toFixed(3))} N\`**`;
+        }
+        // Kuantum / Kabuk elektron sayısı
+        if (low.includes('kuantum') || low.includes('orbital') || (low.includes('katman') && low.includes('elektron'))) {
+          const n = nums.length ? Math.round(nums[0]) : 3;
+          if (n >= 1 && n <= 7) {
+            return `**Kimya · Modern Atom Teorisi (n = ${n})**\n\n- Baş kuantum sayısı \`n = ${n}\` için toplam orbital sayısı: \`n^2 = ${n * n}\`\n- Taşıyabileceği maksimum elektron sayısı: \`2n^2 = ${2 * n * n}\`\n- Alt kabuklar (\`l = 0..${n - 1}\`): \`${['s', 'p', 'd', 'f'].slice(0, Math.min(4, n)).join(', ')}\``;
+          }
+        }
+        return null;
+      }
+
+      function buildQuiz() {
+        const a = 2 + Math.floor(Math.random() * 5);
+        const v1 = 10 + Math.floor(Math.random() * 10);
+        const v2 = v1 + 8 + Math.floor(Math.random() * 14);
+        const nShell = 2 + Math.floor(Math.random() * 3);
+        const tDrop = 2 + Math.floor(Math.random() * 4);
+        pendingQuiz = {
+          questions: [
+            { q: `1) Fizik: Aynı yönde ${v1} m/s ve ${v2} m/s hızla giden iki araçtan yavaş olan, hızlı olanı kaç m/s hızla görür?`, ans: v2 - v1, explain: `Aynı yönlü bağıl hız: ${v2} - ${v1} = ${v2 - v1} m/s` },
+            { q: `2) Fizik: Serbest bırakılan bir cisim ${tDrop} saniyede kaç metre düşer? (g = 10 m/s^2)`, ans: 5 * tDrop * tDrop, explain: `h = 5 * t^2 = 5 * ${tDrop * tDrop} = ${5 * tDrop * tDrop} m` },
+            { q: `3) Kimya: Baş kuantum sayısı n = ${nShell} olan enerji düzeyinde en fazla kaç elektron bulunur?`, ans: 2 * nShell * nShell, explain: `2n^2 = 2 * ${nShell * nShell} = ${2 * nShell * nShell} elektron` }
+          ]
+        };
+        return `**11. Sınıf Sayısal · 3 Soruluk Mini Test**\n\n- ${pendingQuiz.questions[0].q}\n- ${pendingQuiz.questions[1].q}\n- ${pendingQuiz.questions[2].q}\n\nCevaplarını sırayla sayılar halinde yaz (örnek: \`${v2 - v1}, ${5 * tDrop * tDrop}, ${2 * nShell * nShell}\`), anında kontrol edip açıklayayım.`;
+      }
+
+      function gradePendingQuiz(text) {
+        if (!pendingQuiz) return null;
+        const nums = (text.match(/-?\d+(?:[.,]\d+)?/g) || []).map(n => parseFloat(n.replace(',', '.')));
+        if (nums.length < 3) return null;
+        let correct = 0;
+        const lines = pendingQuiz.questions.map((item, idx) => {
+          const ok = Math.abs(nums[idx] - item.ans) < 0.01;
+          if (ok) correct++;
+          return `- **Soru ${idx + 1}:** ${ok ? 'Doğru' : `Yanlış (Senin cevabın: ${nums[idx]}, Doğrusu: ${item.ans})`} — ${item.explain}`;
+        });
+        pendingQuiz = null;
+        return `**Mini Test Sonucu: ${correct} / 3**\n\n${lines.join('\n')}\n\nİstersen yeni bir mini test daha çıkarabilirim.`;
+      }
+
+      function analyzeStoryLocally(text) {
+        const words = text.trim().split(/\s+/).filter(Boolean);
+        if (words.length < 22) {
+          const low = text.toLowerCase();
+          if (low.includes('twist') || low.includes('sürpriz')) {
+            return `**Kurgu · 3 Güçlü Plot Twist Fikri**\n\n- **Güvenilir görünen tanık:** Başkaraktere başından beri ipucu veren kişi aslında delilleri temizlemek için onu yanlış izlere yönlendiriyordur.\n- **Zaman kayması:** Okurun aynı gün sandığı iki sahne aslında aylar arayla yaşanmıştır; tarih detayı tek bir diyalogla açığa çıkar.\n- **Tersine motivasyon:** Kötü karakter başkaraktere zarar vermek değil, onu daha büyük bir tehlikeden saklamak için kaçırmıştır.`;
+          }
+          if (low.includes('açılış') || low.includes('acilis')) {
+            return `**Örnek Açılış Taslağı**\n\nYağmur limandaki paslı konteynerlere vururken telefon ekranı ikinci kez aydınlandı. Mesajda isim yoktu, sadece iki saat önce kapattığım deponun kapı kodu yazıyordu. Anahtarları ceket cebimde yokladım; ikisi de yerindeydi, yani içeri benden başka biri daha girmişti.\n\nİstersen kendi yazdığın bir bölümü doğrudan buraya yapıştır; cümle ritmini, tekrar kelimeleri ve diyalog dengesini anında analiz edeyim.`;
+          }
+          if (low.includes('kötü') || low.includes('motivasyon')) {
+            return `**Kötü Karakteri Derinleştiren 3 Motivasyon**\n\n- **Kişisel adalet arayışı:** Sistemi adaletsiz gördüğü için kendi sert kurallarını uyguluyordur.\n- **Kayıp ve koruma içgüdüsü:** Sevdiği birini geçmişte kaybettiği için aynı acıyı bir daha yaşamamak adına acımasızlaşmıştır.\n- **Zorunlu seçim:** Kendini kötü değil, kimsenin üstlenmek istemediği kirli işi yapan tek gerçekçi kişi olarak görür.`;
+          }
+          return `**Kurgu Ortağı Hazır**\n\nAnaliz etmem için en az 2-3 cümlelik bir sahne metni yapıştırabilirsin; kelime tekrarlarını, kısa paragraf oranını, diyalog yoğunluğunu ve tempo dengesini doğrudan ölçüp raporlarım.`;
+        }
+
+        const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+        const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        const shortParas = paragraphs.filter(p => p.split(/\s+/).length <= 6).length;
+        const avgWordsPerSent = sentences.length ? (words.length / sentences.length).toFixed(1) : words.length;
+        const dialogueLines = paragraphs.filter(p => /[“"«—-]/.test(p)).length;
+
+        const fillers = ['bir süre', 'bir an', 'aniden', 'cevap vermedi', 'sonra', 'fakat', 'ancak'];
+        const low = text.toLowerCase();
+        const foundFillers = fillers
+          .map(f => ({ f, c: (low.match(new RegExp(f, 'g')) || []).length }))
+          .filter(x => x.c >= 2);
+
+        let report = `**Sahne Metni Analizi (Yerel Editör)**\n\n`;
+        report += `- **Ölçüm:** ${words.length} kelime, ${sentences.length} cümle (cümle başı ortalama ${avgWordsPerSent} kelime).\n`;
+        report += `- **Paragraf ritmi:** ${paragraphs.length} paragraftan ${shortParas} tanesi çok kısa (6 kelime ve altı). ${shortParas > paragraphs.length * 0.5 ? 'Çok fazla tek satırlık kesik paragraf var; sakin anlarda cümleleri birleştirmen akıcılığı artırır.' : 'Paragraf ritmi dengeli görünüyor.'}\n`;
+        report += `- **Diyalog oranı:** Paragrafların %${Math.round((dialogueLines / Math.max(1, paragraphs.length)) * 100)} kadarı diyalog içeriyor.\n`;
+        if (foundFillers.length) {
+          report += `- **Tekrar uyarısı:** ${foundFillers.map(x => `\`${x.f}\` (${x.c} kez)`).join(', ')} ifadeleri sık tekrarlanıyor; bazılarını doğrudan eylemle değiştirebilirsin.\n`;
+        } else {
+          report += `- **Tekrar kontrolü:** Belirgin kalıp kelime tekrarı yok, dil temiz akıyor.\n`;
+        }
+        report += `\nDaha derin karakter psikolojisi ve yeniden yazım için Ayarlar'dan ücretsiz Gemini API anahtarı da bağlayabilirsin.`;
+        return report;
+      }
+
+      function runLocalRoleplay(chat, text) {
+        const low = text.toLowerCase();
+        if (!chat.rpTheme || low.includes('başlat')) {
+          if (low.includes('basın') || low.includes('basin') || low.includes('teknik direktör')) {
+            chat.rpTheme = 'press'; chat.rpTurn = 1;
+            return `*Kameralar parlıyor, salondaki mikrofonlar sana çevrildi. Ön sıradan ayağa kalkıp not defterimi açtım.*\n\n"Hocam, son haftalarda savunmada verilen boşluklar çok konuşuluyor. Çeyrek final öncesi taraftara bu maçı kazanacağınızın garantisini verebiliyor musunuz, yoksa yine savunmaya mı çekileceksiniz?"`;
+          }
+          if (low.includes('uzay') || low.includes('kaptan')) {
+            chat.rpTheme = 'space'; chat.rpTurn = 1;
+            return `*Komuta köprüsünde kırmızı ışıklar yanıp sönüyor. Hoparlörden sakin ama keskin sesim yankılanıyor.*\n\n"Kaptan, B sektöründeki oksijen basıncı %64'e düştü. Müdahale ekibi içeride mahsur kalmış durumda. Bölme kapaklarını hemen mühürleyelim mi, yoksa kurtarma için 90 saniye daha risk mi alalım?"`;
+          }
+          chat.rpTheme = 'detective'; chat.rpTurn = 1;
+          return `*Sorgu odasındaki tek lamba paslı masanın üzerine soğuk bir ışık düşürüyor. Dışarıda yağan yağmurun sesi kalın beton duvarların ardından boğuk bir uğultu gibi geliyor. Kalın kahverengi dosyayı masanın ortasına bırakıp ağır adımlarla karşına oturdum.*\n\n"Dün gece saat 22.30'da liman deposunun arka sokağında seni gören iki tanık var. Üstelik o sokak gece yarısına doğru kimsenin uğramadığı bir çıkmaz. Tesadüf diyeceksen hiç zahmet etme; elindeki çantayla o saatte orada kimi bekliyordun ve neden kamera açısının dışına çıkmaya çalıştın?"`;
+        }
+        chat.rpTurn = (chat.rpTurn || 1) + 1;
+        if (chat.rpTheme === 'press') {
+          return `*Sözlerini not alıp kaşlarımı kaldırdım, salondan hafif bir uğultu yükseldi.*\n\n"Cevabınız net ama rakip teknik direktör dün sizin oyun planınızı çözdüğünü iddia etti. Maç içinde işler ters giderse B planınız gerçekten hazır mı?"`;
+        }
+        if (chat.rpTheme === 'space') {
+          return `*Ekranda yeni bir uyarı belirdi, jeneratör sesi ağırlaştı.*\n\n"Emriniz uygulandı Kaptan. Ancak dış kapakta ikinci bir mikro çatlak tespit edildi. Ana enerjiyi kalkanlara mı yönlendirelim, yoksa acil sinyal vericisini mi açalım?"`;
+        }
+        return `*Gözlerimi senden bir saniye bile ayırmadan sandalyemi masaya doğru çektim. Dosyanın içinden yağmur lekeli iki fotoğraf çıkarıp masanın üzerine, tam önüne bıraktım.*\n\n"Anlattığın hikâyede saatler birbirini tutmuyor. Liman girişindeki güvenlik kamerası saat 22.42'de plakasız siyah bir aracın o sokağa girdiğini ve sadece üç dakika sonra hızla uzaklaştığını kaydetmiş. Ya bana o arabadaki kişinin adını şimdi verirsin ya da bu gece bu odadan sabaha kadar çıkamayız. Seçim senin."`;
+      }
+
+      function runLocalBrain(chat, mode, text) {
+        if (pendingImage) {
+          return `Fotoğrafı aldım, ancak görselin içindeki soruyu okuyup çözebilmek için **Canlı YZ** (Gemini Vision) bağlantısı gerekir. Ayarlar'dan ücretsiz Gemini API anahtarını eklediğin anda fotoğraflı soruları doğrudan çözebilirim.`;
+        }
+
+        // 1. Check active mini-quiz grading first
+        if (mode === 'study' && pendingQuiz) {
+          const graded = gradePendingQuiz(text);
+          if (graded) return graded;
+        }
+
+        // 2. Check math / equations / physics / chemistry in ANY mode (especially study & general)
+        const quad = solveQuadratic(text);
+        if (quad) return quad;
+
+        const lin = solveLinear(text);
+        if (lin) return lin;
+
+        const sci = solvePhysicsAndChem(text);
+        if (sci) return sci;
+
+        // Extract math expression inside sentence (e.g., "sin(150) + cos(120) kaçtır?")
+        const mathCandidate = text
+          .replace(/kaçtır|nedir|hesapla|çöz|sonucu|işlemini|adım|bul/gi, '')
+          .replace(/[?=]/g, '')
+          .trim();
+        if (/[0-9]/.test(mathCandidate) && /[+\-*/^()×÷]|sin|cos|tan|cot|sqrt|log/i.test(mathCandidate)) {
+          const val = safeEvalMath(mathCandidate);
+          if (val !== null) {
+            return `**Adım Adım Hesap Sonucu**\n\n- İfade: \`${mathCandidate}\`\n- **Sonuç: \`${val}\`**\n\n**İşlem Mantığı:** İfade işlem önceliğine (önce parantez içi ve trigonometrik/kök fonksiyonlar, ardından üs alma, çarpma-bölme ve en son toplama-çıkarma) göre adım adım değerlendirildi. İstersen benzer bir soru daha yazıp farklı değerlerle pratiğini pekiştirebiliriz.`;
+          }
+        }
+
+        // 3. Mode-specific built-in engines
+        if (mode === 'study') {
+          if (/test|sınav|soru\s*sor/i.test(text)) return buildQuiz();
+          return `**Yerel Ders Motoru**\n\nŞu an çevrimdışı yerel motorda şunları doğrudan kendim çözebiliyorum:\n- 1. ve 2. derece denklemler (örn: \`2x^2 - 5x + 2 = 0\`)\n- Trigonometri ve karmaşık işlemler (örn: \`sin(150) + cos(120) + sqrt(16)\`)\n- Fizik (bağıl hız, serbest düşme, Newton) ve Kimya (kuantum/elektron)\n- Otomatik puanlanan 3 soruluk mini test ("mini test çıkar" yaz)\n\nSerbest sohbet ve uzun paragraf soruları için Ayarlar'dan anahtarsız Bağımsız YZ modelini (WebLLM) cihazına indirebilirsin.`;
+        }
+        if (mode === 'story') return analyzeStoryLocally(text);
+        if (mode === 'roleplay') return runLocalRoleplay(chat, text);
+
+        if (/plan|çalışma|program/i.test(text)) {
+          return `**11. Sınıf Sayısal · Dengeli Haftalık Plan**\n\n- **Hafta içi (günde 1.5 - 2 saat):** 45 dk günün 11. sınıf tekrarı + 45 dk TYT Matematik/Geometri soru çözümü.\n- **Cumartesi:** 1 TYT denemesi + sadece yanlış yapılan konuların kısa analizi.\n- **Pazar:** Hafif tekrar + kendi projelerine (oyun, tasarım, hikâye) serbest zaman.\n\nİstersen saatlerini kendi okul programına göre özelleştirelim.`;
+        }
+        return `**Yerel Motor Aktif**\n\nMesajını aldım. Yerel motorda matematik/fizik hesabı, mini test, metin/kurgu analizi ve temel rol yapma doğrudan çalışıyor; her konuda anahtarsız serbest sohbet için Ayarlar'dan Bağımsız YZ modelini tarayıcına indirip başlatabilirsin.`;
+      }
+
+      // =========================================================================
+      // LIVE GEMINI API (True SSE Streaming + Vision Image Support!)
+      // =========================================================================
+      async function streamGeminiAPI(chat, mode, onChunk) {
+        const key = (cfg.apiKey || '').trim();
+        const model = cfg.model || 'gemini-2.5-flash';
+        const meta = MODE_META[mode] || MODE_META.general;
+        const toneTxt = TONE_INSTRUCTIONS[cfg.tone] || TONE_INSTRUCTIONS.kanka;
+        const memTxt = cfg.memory ? `Kullanıcı hakkında hafıza notu: ${cfg.memory}.` : '';
+        const sysInstruction = `Senin adın ${cfg.name || 'Nova AI'}. ${meta.systemPrompt} ${toneTxt} ${memTxt} Cevaplarında kesinlikle emoji kullanma. Kısa ve yüzeysel geçiştirmeler yerine açıklayıcı, doyurucu, mantığını ve örneklerini veren detaylı ama akıcı cevaplar yaz.`;
+
+        const recent = chat.messages.slice(-14).map(m => {
+          const parts = [];
+          if (m.imageBase64 && m.imageMime) {
+            parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
+          }
+          if (m.text) parts.push({ text: m.text });
+          return { role: m.role === 'user' ? 'user' : 'model', parts };
+        });
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysInstruction }] },
+            contents: recent,
+            generationConfig: { temperature: mode === 'story' || mode === 'roleplay' ? 0.85 : 0.45, maxOutputTokens: 4096 }
+          })
+        });
+
+        if (!res.ok) {
+          let errMsg = `API hatası (${res.status})`;
+          try {
+            const j = await res.json();
+            if (j && j.error && j.error.message) errMsg = j.error.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+
+        const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+        if (!reader) {
+          const fallbackJson = await res.json();
+          const txt = fallbackJson && fallbackJson.candidates && fallbackJson.candidates[0] && fallbackJson.candidates[0].content.parts.map(p => p.text || '').join('');
+          if (txt) onChunk(txt);
+          return txt || '';
+        }
+
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let fullText = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const obj = JSON.parse(jsonStr);
+              const delta = obj && obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts
+                ? obj.candidates[0].content.parts.map(p => p.text || '').join('')
+                : '';
+              if (delta) {
+                fullText += delta;
+                onChunk(fullText);
+              }
+            } catch (_) {}
+          }
+        }
+        return fullText;
+      }
+
+      // =========================================================================
+      // IN-BROWSER INDEPENDENT AI ENGINE (WebLLM + WebGPU, Zero API Key)
+      // =========================================================================
+      function stripEmojis(str) {
+        return String(str || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '');
+      }
+
+      function buildSystemPrompt(mode) {
+        const meta = MODE_META[mode] || MODE_META.general;
+        const toneTxt = TONE_INSTRUCTIONS[cfg.tone] || TONE_INSTRUCTIONS.kanka;
+        const memTxt = cfg.memory ? `Kullanıcı hakkında hafıza notu: ${cfg.memory}.` : '';
+        return `Senin adın ${cfg.name || 'Nova AI'}. ${meta.systemPrompt} ${toneTxt} ${memTxt} Her zaman akıcı Türkçe cevap ver. Cevaplarında kesinlikle emoji kullanma. Kısa geçiştirmeler yerine anlaşılır, adım adım ve doyurucu açıklamalar yaz.`;
+      }
+
+      function updateWebLlmUi(statusText, pct) {
+        const stEl = document.getElementById('webLlmStatusText');
+        const wrapEl = document.getElementById('webLlmProgressWrap');
+        const barEl = document.getElementById('webLlmProgressBar');
+        const loadBtn = document.getElementById('loadWebLlmBtn');
+        const unloadBtn = document.getElementById('unloadWebLlmBtn');
+        const banner = document.getElementById('llmTopBanner');
+        const bannerTxt = document.getElementById('llmTopBannerText');
+        const bannerPct = document.getElementById('llmTopBannerPct');
+
+        if (stEl && statusText) stEl.textContent = statusText;
+        if (typeof pct === 'number') {
+          webLlmProgressPct = Math.max(0, Math.min(100, Math.round(pct)));
+          if (wrapEl) wrapEl.style.display = webLlmLoading ? 'flex' : 'none';
+          if (barEl) barEl.style.width = webLlmProgressPct + '%';
+          if (banner) banner.classList.toggle('hidden', !webLlmLoading);
+          if (bannerTxt && statusText) bannerTxt.textContent = statusText;
+          if (bannerPct) bannerPct.textContent = webLlmProgressPct + '%';
+        }
+        if (loadBtn) {
+          loadBtn.disabled = webLlmLoading;
+          loadBtn.textContent = webLlmLoading
+            ? `İndiriliyor (${webLlmProgressPct}%)`
+            : (webLlmEngine ? 'Farklı Model Yükle' : 'Modeli İndir ve Başlat');
+        }
+        if (unloadBtn) {
+          unloadBtn.style.display = webLlmEngine && !webLlmLoading ? 'inline-block' : 'none';
+        }
+        renderHeader();
+      }
+
+      async function loadWebLlmModel() {
+        if (webLlmLoading) return;
+        const selectedId = document.getElementById('setLocalModel')
+          ? document.getElementById('setLocalModel').value
+          : (cfg.localModel || 'Llama-3.2-1B-Instruct-q4f32_1-MLC');
+        cfg.localModel = selectedId;
+        saveState();
+
+        if (!('gpu' in navigator)) {
+          updateWebLlmUi('Bu tarayıcıda WebGPU desteği algılanmadı. Güncel Chrome veya Samsung Internet ile tekrar deneyebilirsin; şu an Hızlı Motor aktif.', 0);
+          showToast('WebGPU desteği bulunamadı');
+          return;
+        }
+
+        let adapter = null;
+        try {
+          adapter = await navigator.gpu.requestAdapter();
+        } catch (_) {}
+        if (!adapter) {
+          updateWebLlmUi('Cihazın grafik birimi WebGPU erişimi vermedi. Tarayıcı güncel değilse veya gizli sekmedeysen kısıtlanmış olabilir.', 0);
+          showToast('WebGPU başlatılamadı');
+          return;
+        }
+
+        const hasF16 = adapter.features && adapter.features.has('shader-f16');
+        let targetModel = selectedId;
+        if (!hasF16 && targetModel.includes('q4f16_1')) {
+          targetModel = 'Llama-3.2-1B-Instruct-q4f32_1-MLC';
+        }
+
+        webLlmLoading = true;
+        updateWebLlmUi('Bağımsız yapay zekâ motoru indiriliyor... (İlk seferde Wi-Fi önerilir)', 2);
+
+        try {
+          if (webLlmEngine && typeof webLlmEngine.unload === 'function') {
+            await webLlmEngine.unload();
+            webLlmEngine = null;
+            webLlmModelLoaded = null;
+          }
+          const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+          const list = (webllm.prebuiltAppConfig && webllm.prebuiltAppConfig.model_list) || [];
+          const exists = list.some(m => m.model_id === targetModel);
+          if (!exists && list.length) {
+            const fallback = list.find(m => m.model_id.includes('Llama-3.2-1B-Instruct')) || list[0];
+            targetModel = fallback.model_id;
+          }
+
+          webLlmEngine = await webllm.CreateMLCEngine(targetModel, {
+            initProgressCallback: (report) => {
+              const p = typeof report.progress === 'number' ? report.progress * 100 : webLlmProgressPct;
+              const txt = report.text ? report.text : 'Model yükleniyor...';
+              updateWebLlmUi(txt, p);
+            }
+          });
+          webLlmModelLoaded = targetModel;
+          webLlmLoading = false;
+          updateWebLlmUi(`Bağımsız model hazır (${targetModel}). Artık API anahtarı olmadan doğrudan cihazında çalışıyor.`, 100);
+          showToast('Bağımsız YZ hazır');
+        } catch (err) {
+          webLlmEngine = null;
+          webLlmModelLoaded = null;
+          webLlmLoading = false;
+          updateWebLlmUi('Model yüklenemedi: ' + (err && err.message ? err.message : 'Bilinmeyen hata') + '. Daha hafif bir model seçip (Qwen3 0.6B) veya Wi-Fi üzerinde tekrar deneyebilirsin.', 0);
+          showToast('Model yüklenemedi');
+        }
+      }
+
+      async function unloadWebLlmModel() {
+        if (webLlmEngine && typeof webLlmEngine.unload === 'function') {
+          try { await webLlmEngine.unload(); } catch (_) {}
+        }
+        webLlmEngine = null;
+        webLlmModelLoaded = null;
+        webLlmLoading = false;
+        updateWebLlmUi('Bağımsız model durduruldu. Hızlı Motor aktif.', 0);
+        showToast('Model durduruldu');
+      }
+
+      async function streamWebLlm(chat, mode, onChunk) {
+        const sysPrompt = buildSystemPrompt(mode);
+        const recent = chat.messages.slice(-10).map(m => ({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.text || ''
+        }));
+        const messages = [{ role: 'system', content: sysPrompt }, ...recent];
+        const stream = await webLlmEngine.chat.completions.create({
+          messages,
+          stream: true,
+          temperature: mode === 'story' || mode === 'roleplay' ? 0.8 : 0.45,
+          max_tokens: 1024
+        });
+        let fullText = '';
+        for await (const chunk of stream) {
+          const delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta
+            ? (chunk.choices[0].delta.content || '')
+            : '';
+          if (delta) {
+            fullText += stripEmojis(delta);
+            onChunk(fullText);
+          }
+        }
+        return fullText.trim();
+      }
+
+      function renderHeader() {
+        document.getElementById('brandName').textContent = cfg.name || 'Nova AI';
+        const pill = document.getElementById('apiStatusPill');
+        const hasKey = Boolean(cfg.apiKey && cfg.apiKey.trim().length > 12);
+        pill.classList.remove('live', 'loading');
+        if (webLlmLoading) {
+          pill.textContent = `İndiriliyor %${webLlmProgressPct}`;
+          pill.classList.add('loading');
+        } else if (webLlmEngine) {
+          pill.textContent = 'Bağımsız YZ';
+          pill.classList.add('live');
+        } else if (hasKey) {
+          pill.textContent = 'Canlı YZ';
+          pill.classList.add('live');
+        } else {
+          pill.textContent = 'Hızlı Motor';
+        }
+      }
+
+      function renderModeBar() {
+        const meta = MODE_META[activeMode] || MODE_META.study;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === activeMode);
+        });
+        document.getElementById('promptInput').placeholder = meta.placeholder;
+
+        const chipsWrap = document.getElementById('quickChips');
+        chipsWrap.innerHTML = '';
+        const curChat = getActiveChat();
+        chipsWrap.style.display = (curChat && curChat.messages.length) ? 'flex' : 'none';
+        meta.chips.forEach(ch => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-btn';
+          b.textContent = ch.label;
+          b.addEventListener('click', () => {
+            const inp = document.getElementById('promptInput');
+            if (ch.text.endsWith(': ') || ch.text.endsWith('\n')) {
+              inp.value = ch.text;
+              inp.focus();
+              autoResizeInput();
+            } else {
+              sendMessage(ch.text);
+            }
+          });
+          chipsWrap.appendChild(b);
+        });
+      }
+
+      function renderChatList() {
+        const list = document.getElementById('chatList');
+        list.innerHTML = '';
+        chats.forEach(c => {
+          const item = document.createElement('div');
+          item.className = 'chat-item' + (c.id === activeChatId ? ' active' : '');
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'chat-item-title';
+          titleSpan.textContent = c.title;
+          titleSpan.addEventListener('click', () => {
+            activeChatId = c.id;
+            activeMode = c.mode || 'study';
+            closeDrawer();
+            renderAll();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'del-chat';
+          delBtn.textContent = 'Sil';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            chats = chats.filter(x => x.id !== c.id);
+            if (!chats.length) createNewChat(activeMode, false);
+            else if (activeChatId === c.id) {
+              activeChatId = chats[0].id;
+              activeMode = chats[0].mode || 'study';
+            }
+            saveState();
+            renderAll();
+            showToast('Sohbet silindi');
+          });
+          item.appendChild(titleSpan);
+          item.appendChild(delBtn);
+          list.appendChild(item);
+        });
+      }
+
+      function renderMessages() {
+        const scroll = document.getElementById('chatScroll');
+        const chat = getActiveChat();
+        scroll.innerHTML = '';
+
+        if (!chat || !chat.messages.length) {
+          const meta = MODE_META[activeMode] || MODE_META.study;
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = `<h2 class="empty-title">${meta.title}</h2><div class="starter-grid"></div>`;
+          const grid = empty.querySelector('.starter-grid');
+          meta.starters.forEach(st => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'starter-card';
+            card.textContent = st.title;
+            card.addEventListener('click', () => sendMessage(st.prompt));
+            grid.appendChild(card);
+          });
+          scroll.appendChild(empty);
+          return;
+        }
+
+        chat.messages.forEach(m => {
+          const row = document.createElement('div');
+          row.className = 'msg-row ' + (m.role === 'user' ? 'user' : 'ai');
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'msg-meta';
+          metaEl.textContent = m.role === 'user' ? 'Sen' : (cfg.name || 'Nova AI');
+          row.appendChild(metaEl);
+
+          const bubble = document.createElement('div');
+          bubble.className = 'msg-bubble';
+          if (m.imageDataUrl) {
+            const img = document.createElement('img');
+            img.src = m.imageDataUrl;
+            img.className = 'msg-img';
+            img.alt = 'Eklenen görsel';
+            bubble.appendChild(img);
+          }
+          const txtWrap = document.createElement('div');
+          txtWrap.innerHTML = m.role === 'user' ? '<p>' + escapeHtml(m.text).replace(/\n/g, '<br>') + '</p>' : formatMarkdown(m.text);
+          bubble.appendChild(txtWrap);
+          row.appendChild(bubble);
+
+          if (m.role === 'ai' && m.text) {
+            const acts = document.createElement('div');
+            acts.className = 'msg-actions';
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'mini-act';
+            copyBtn.textContent = 'Kopyala';
+            copyBtn.addEventListener('click', () => copyText(m.text));
+            acts.appendChild(copyBtn);
+            row.appendChild(acts);
+          }
+          scroll.appendChild(row);
+        });
+
+        if (isBusy) {
+          const row = document.createElement('div');
+          row.className = 'msg-row ai';
+          row.innerHTML = `<div class="msg-meta">${escapeHtml(cfg.name || 'Nova AI')}</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+          scroll.appendChild(row);
+        }
+        scroll.scrollTop = scroll.scrollHeight;
+      }
+
+      function copyText(txt) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Kopyalandı')).catch(() => fallbackCopy(txt));
+        } else {
+          fallbackCopy(txt);
+        }
+      }
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('Kopyalandı'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      function clearAttachment() {
+        pendingImage = null;
+        document.getElementById('attachPreview').classList.add('hidden');
+        document.getElementById('attachImgInput').value = '';
+      }
+
+      async function sendMessage(overrideText) {
+        if (isBusy) return;
+        const inp = document.getElementById('promptInput');
+        const text = String(overrideText !== undefined ? overrideText : inp.value).trim();
+        if (!text && !pendingImage) return;
+
+        const chat = getActiveChat();
+        chat.mode = activeMode;
+        if (!chat.messages.length) {
+          chat.title = (text || 'Görsel Soru').slice(0, 32) + (text.length > 32 ? '...' : '');
+        }
+        const userMsg = { role: 'user', text: text || 'Bu görseldeki soruyu adım adım çöz.', ts: Date.now() };
+        if (pendingImage) {
+          userMsg.imageDataUrl = pendingImage.dataUrl;
+          userMsg.imageBase64 = pendingImage.base64;
+          userMsg.imageMime = pendingImage.mimeType;
+        }
+        chat.messages.push(userMsg);
+        inp.value = '';
+        autoResizeInput();
+        const hadImage = !!pendingImage;
+        if (cfg.apiKey && cfg.apiKey.trim().length > 12) clearAttachment();
+
+        isBusy = true;
+        document.getElementById('sendBtn').disabled = true;
+        saveState();
+        renderAll();
+
+        try {
+          const hasLiveKey = Boolean(cfg.apiKey && cfg.apiKey.trim().length > 12);
+          if (webLlmEngine && !hadImage) {
+            isBusy = false;
+            const aiMsg = { role: 'ai', text: '', ts: Date.now() };
+            chat.messages.push(aiMsg);
+            renderAll();
+            const scrollEl = document.getElementById('chatScroll');
+            const bubbles = scrollEl.querySelectorAll('.msg-row.ai .msg-bubble > div');
+            const liveDiv = bubbles[bubbles.length - 1];
+            const finalTxt = await streamWebLlm(chat, activeMode, (partial) => {
+              aiMsg.text = partial;
+              if (liveDiv) {
+                liveDiv.innerHTML = formatMarkdown(partial);
+                scrollEl.scrollTop = scrollEl.scrollHeight;
+              }
+            });
+            aiMsg.text = finalTxt || 'Yanıt üretilemedi.';
+          } else if (hasLiveKey) {
+            isBusy = false;
+            const aiMsg = { role: 'ai', text: '', ts: Date.now() };
+            chat.messages.push(aiMsg);
+            renderAll();
+            const scrollEl = document.getElementById('chatScroll');
+            const bubbles = scrollEl.querySelectorAll('.msg-row.ai .msg-bubble > div');
+            const liveDiv = bubbles[bubbles.length - 1];
+            const finalTxt = await streamGeminiAPI(chat, activeMode, (partial) => {
+              const cleanPartial = stripEmojis(partial);
+              aiMsg.text = cleanPartial;
+              if (liveDiv) {
+                liveDiv.innerHTML = formatMarkdown(cleanPartial);
+                scrollEl.scrollTop = scrollEl.scrollHeight;
+              }
+            });
+            aiMsg.text = stripEmojis(finalTxt) || 'Yanıt alınamadı.';
+          } else {
+            await new Promise(r => setTimeout(r, 320));
+            const reply = runLocalBrain(chat, activeMode, text);
+            if (hadImage) clearAttachment();
+            isBusy = false;
+            const aiMsg = { role: 'ai', text: '', ts: Date.now() };
+            chat.messages.push(aiMsg);
+            renderAll();
+
+            const scrollEl = document.getElementById('chatScroll');
+            const bubbles = scrollEl.querySelectorAll('.msg-row.ai .msg-bubble > div');
+            const liveDiv = bubbles[bubbles.length - 1];
+            const tokens = reply.split(/(\s+)/);
+            let acc = '';
+            for (let i = 0; i < tokens.length; i++) {
+              acc += tokens[i];
+              aiMsg.text = acc;
+              if (liveDiv && (i % 2 === 0 || i === tokens.length - 1)) {
+                liveDiv.innerHTML = formatMarkdown(acc);
+                scrollEl.scrollTop = scrollEl.scrollHeight;
+                await new Promise(r => setTimeout(r, 20));
+              }
+            }
+            aiMsg.text = reply;
+          }
+        } catch (err) {
+          isBusy = false;
+          chat.messages.push({
+            role: 'ai',
+            text: `**Bağlantı Hatası:** ${err.message}\n\nAyarlar'dan API anahtarını veya seçili modeli kontrol edip tekrar deneyebilirsin.`
+          });
+        } finally {
+          isBusy = false;
+          document.getElementById('sendBtn').disabled = false;
+          saveState();
+          renderAll();
+        }
+      }
+
+      function autoResizeInput() {
+        // Fixed-height composer scrolls internally on long messages
+      }
+
+      function openDrawer() { document.getElementById('drawerBackdrop').classList.remove('hidden'); }
+      function closeDrawer() { document.getElementById('drawerBackdrop').classList.add('hidden'); }
+      function openSettings() {
+        document.getElementById('setAiName').value = cfg.name || 'Nova AI';
+        document.getElementById('setTone').value = cfg.tone || 'kanka';
+        document.getElementById('setMemory').value = cfg.memory || '';
+        document.getElementById('setLocalModel').value = cfg.localModel || 'Llama-3.2-1B-Instruct-q4f32_1-MLC';
+        document.getElementById('setModel').value = cfg.model || 'gemini-2.5-flash';
+        document.getElementById('setApiKey').value = cfg.apiKey || '';
+        if (webLlmEngine) {
+          updateWebLlmUi(`Bağımsız model aktif (${webLlmModelLoaded}). Anahtar olmadan cihazında çalışıyor.`, 100);
+        } else if (!webLlmLoading) {
+          const gpuNote = ('gpu' in navigator)
+            ? 'WebGPU desteği algılandı. İndirdiğin model tarayıcı önbelleğinde kalır ve anahtar olmadan çalışır.'
+            : 'Bu tarayıcıda WebGPU algılanmadı; Chrome veya Samsung Internet güncel sürümü gerekir.';
+          updateWebLlmUi(gpuNote, 0);
+        }
+        document.getElementById('settingsBackdrop').classList.remove('hidden');
+      }
+      function closeSettings() { document.getElementById('settingsBackdrop').classList.add('hidden'); }
+
+      function renderAll() {
+        renderHeader();
+        renderModeBar();
+        renderChatList();
+        renderMessages();
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.getAttribute('data-mode');
+          const chat = getActiveChat();
+          if (chat && !chat.messages.length) chat.mode = activeMode;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('promptInput').addEventListener('input', autoResizeInput);
+      document.getElementById('promptInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+      });
+      document.getElementById('sendBtn').addEventListener('click', () => sendMessage());
+      document.getElementById('newChatTopBtn').addEventListener('click', () => createNewChat(activeMode));
+      document.getElementById('drawerNewChatBtn').addEventListener('click', () => { createNewChat(activeMode); closeDrawer(); });
+      document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', (e) => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('apiStatusPill').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('settingsBackdrop').addEventListener('click', (e) => { if (e.target.id === 'settingsBackdrop') closeSettings(); });
+
+      document.getElementById('attachImgBtn').addEventListener('click', () => document.getElementById('attachImgInput').click());
+      document.getElementById('removeAttachBtn').addEventListener('click', clearAttachment);
+      document.getElementById('attachImgInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+          pendingImage = { dataUrl, base64, mimeType: file.type || 'image/jpeg', name: file.name || 'Soru fotoğrafı' };
+          document.getElementById('attachThumb').src = dataUrl;
+          document.getElementById('attachName').textContent = pendingImage.name;
+          document.getElementById('attachPreview').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('loadWebLlmBtn').addEventListener('click', loadWebLlmModel);
+      document.getElementById('unloadWebLlmBtn').addEventListener('click', unloadWebLlmModel);
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        cfg.name = (document.getElementById('setAiName').value || '').trim() || 'Nova AI';
+        cfg.tone = document.getElementById('setTone').value;
+        cfg.memory = (document.getElementById('setMemory').value || '').trim();
+        cfg.localModel = document.getElementById('setLocalModel').value;
+        cfg.model = document.getElementById('setModel').value;
+        cfg.apiKey = (document.getElementById('setApiKey').value || '').trim();
+        saveState();
+        closeSettings();
+        renderAll();
+        showToast(webLlmEngine ? 'Bağımsız YZ aktif' : (cfg.apiKey.length > 12 ? 'Canlı YZ bağlandı' : 'Ayarlar kaydedildi'));
+      });
+
+      document.getElementById('exportChatsBtn').addEventListener('click', () => {
+        const cleanChats = chats.map(c => ({
+          ...c,
+          messages: c.messages.map(m => ({ role: m.role, text: m.text, ts: m.ts }))
+        }));
+        const blob = new Blob([JSON.stringify({ cfg: { ...cfg, apiKey: '' }, chats: cleanChats }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'nova_ai_sohbetler.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Sohbetler yedeklendi');
+      });
+
+      document.getElementById('importChatsBtn').addEventListener('click', () => document.getElementById('importChatsInput').click());
+      document.getElementById('importChatsInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.chats) && parsed.chats.length) {
+              chats = parsed.chats;
+              activeChatId = chats[0].id;
+              activeMode = chats[0].mode || 'study';
+              saveState();
+              closeDrawer();
+              renderAll();
+              showToast('Sohbetler geri yüklendi');
+            } else {
+              showToast('Geçersiz yedek dosyası');
+            }
+          } catch (_) {
+            showToast('Dosya okunamadı');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
