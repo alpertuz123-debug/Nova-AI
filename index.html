@@ -161,6 +161,32 @@
       flex-shrink: 0; background: var(--bg); padding: 8px 12px 14px;
       display: flex; flex-direction: column; gap: 7px;
     }
+    .model-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 2px;
+    }
+    .model-seg {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px;
+    }
+    .tier-btn {
+      padding: 4px 11px; border-radius: 7px; border: none;
+      background: transparent; color: #8c8c8c; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tier-btn:hover { color: #d4d4d4; }
+    .tier-btn.active { background: #2b2b2b; color: #ffffff; }
+    .model-launch-btn {
+      padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: #d4d4d4; font-size: 11px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .model-launch-btn:hover { background: var(--surface-2); color: #ffffff; }
+    .model-launch-btn.active {
+      background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.32);
+    }
+    .model-launch-btn:disabled { opacity: 0.65; cursor: default; }
     .quick-chips {
       display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
     }
@@ -303,6 +329,14 @@
         <span id="attachName">Görsel eklendi</span>
         <button id="removeAttachBtn" class="attach-remove" type="button">Kaldır</button>
       </div>
+      <div class="model-bar" aria-label="Model Seçimi">
+        <div class="model-seg" role="tablist">
+          <button type="button" class="tier-btn" data-tier="speed">Speed</button>
+          <button type="button" class="tier-btn active" data-tier="master">Master</button>
+          <button type="button" class="tier-btn" data-tier="ultra">Ultra</button>
+        </div>
+        <button id="quickLoadTierBtn" type="button" class="model-launch-btn">Master Başlat</button>
+      </div>
       <div class="input-row">
         <button id="attachImgBtn" class="attach-btn" type="button" title="Soru fotoğrafı ekle"><svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
         <input id="attachImgInput" type="file" accept="image/*" style="display:none;" />
@@ -359,11 +393,11 @@
       <div class="llm-box">
         <div class="llm-box-title">Bağımsız YZ Motoru (Anahtarsız · Tarayıcı İçi)</div>
         <div class="field" style="margin:0;">
-          <label for="setLocalModel">Cihaza İndirilecek Açık Kaynak Model</label>
+          <label for="setLocalModel">Model Seviyesi</label>
           <select id="setLocalModel">
-            <option value="Qwen3-0.6B-q4f16_1-MLC">Qwen3 0.6B (En Hafif · ~335 MB)</option>
-            <option value="Llama-3.2-1B-Instruct-q4f32_1-MLC">Llama 3.2 1B (En Uyumlu · ~695 MB)</option>
-            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B (Türkçe Güçlü · ~1 GB)</option>
+            <option value="speed">Speed (En Hızlı · Hafif)</option>
+            <option value="master">Master (Orta · Dengeli)</option>
+            <option value="ultra">Ultra (En Güçlü · Detaylı)</option>
           </select>
         </div>
         <div id="webLlmProgressWrap" style="display:none;flex-direction:column;gap:5px;">
@@ -484,7 +518,34 @@
         academic: 'Ciddi, düzenli ve akademik bir Türkçe üslubu kullan.'
       };
 
-      let cfg = { name: 'Nova AI', tone: 'kanka', memory: '11. sınıf Sayısal öğrencisi', localModel: 'Llama-3.2-1B-Instruct-q4f32_1-MLC', model: 'gemini-2.5-flash', apiKey: '' };
+      const MODEL_TIERS = {
+        speed: {
+          label: 'Speed',
+          desc: 'En hızlı ve hafif model',
+          candidatesF16: ['Qwen3-0.6B-q4f16_1-MLC', 'Llama-3.2-1B-Instruct-q4f16_1-MLC'],
+          candidatesF32: ['Llama-3.2-1B-Instruct-q4f32_1-MLC', 'Qwen3-0.6B-q4f32_1-MLC'],
+          maxTokens: 768,
+          tempOffset: 0
+        },
+        master: {
+          label: 'Master',
+          desc: 'Orta derece dengeli model',
+          candidatesF16: ['Qwen2.5-1.5B-Instruct-q4f16_1-MLC', 'Llama-3.2-1B-Instruct-q4f16_1-MLC'],
+          candidatesF32: ['Qwen2.5-1.5B-Instruct-q4f32_1-MLC', 'Llama-3.2-1B-Instruct-q4f32_1-MLC'],
+          maxTokens: 1024,
+          tempOffset: 0
+        },
+        ultra: {
+          label: 'Ultra',
+          desc: 'En güçlü detaylı model',
+          candidatesF16: ['Qwen2.5-3B-Instruct-q4f16_1-MLC', 'Llama-3.2-3B-Instruct-q4f16_1-MLC', 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC'],
+          candidatesF32: ['Qwen2.5-3B-Instruct-q4f32_1-MLC', 'Llama-3.2-3B-Instruct-q4f32_1-MLC', 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC'],
+          maxTokens: 1400,
+          tempOffset: -0.05
+        }
+      };
+
+      let cfg = { name: 'Nova AI', tone: 'kanka', memory: '11. sınıf Sayısal öğrencisi', localTier: 'master', model: 'gemini-2.5-flash', apiKey: '' };
       let chats = [];
       let activeChatId = null;
       let activeMode = 'study';
@@ -493,8 +554,13 @@
       let pendingQuiz = null; // { questions: [{q, ans, explain}] }
       let webLlmEngine = null;
       let webLlmModelLoaded = null;
+      let webLlmTierLoaded = null;
       let webLlmLoading = false;
       let webLlmProgressPct = 0;
+
+      function getSelectedTierKey() {
+        return MODEL_TIERS[cfg.localTier] ? cfg.localTier : 'master';
+      }
 
       function loadState() {
         try {
@@ -921,14 +987,18 @@
         const memTxt = cfg.memory ? `Kullanıcı hakkında hafıza notu: ${cfg.memory}.` : '';
         const sysInstruction = `Senin adın ${cfg.name || 'Nova AI'}. ${meta.systemPrompt} ${toneTxt} ${memTxt} Cevaplarında kesinlikle emoji kullanma. Kısa ve yüzeysel geçiştirmeler yerine açıklayıcı, doyurucu, mantığını ve örneklerini veren detaylı ama akıcı cevaplar yaz.`;
 
-        const recent = chat.messages.slice(-14).map(m => {
-          const parts = [];
-          if (m.imageBase64 && m.imageMime) {
-            parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
-          }
-          if (m.text) parts.push({ text: m.text });
-          return { role: m.role === 'user' ? 'user' : 'model', parts };
-        });
+        const recent = chat.messages
+          .filter(m => (m.text && m.text.trim()) || (m.imageBase64 && m.imageMime))
+          .slice(-14)
+          .map(m => {
+            const parts = [];
+            if (m.imageBase64 && m.imageMime) {
+              parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageBase64 } });
+            }
+            if (m.text && m.text.trim()) parts.push({ text: m.text });
+            return { role: m.role === 'user' ? 'user' : 'model', parts };
+          });
+        while (recent.length && recent[recent.length - 1].role !== 'user') recent.pop();
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
         const res = await fetch(url, {
@@ -998,7 +1068,35 @@
         const meta = MODE_META[mode] || MODE_META.general;
         const toneTxt = TONE_INSTRUCTIONS[cfg.tone] || TONE_INSTRUCTIONS.kanka;
         const memTxt = cfg.memory ? `Kullanıcı hakkında hafıza notu: ${cfg.memory}.` : '';
-        return `Senin adın ${cfg.name || 'Nova AI'}. ${meta.systemPrompt} ${toneTxt} ${memTxt} Her zaman akıcı Türkçe cevap ver. Cevaplarında kesinlikle emoji kullanma. Kısa geçiştirmeler yerine anlaşılır, adım adım ve doyurucu açıklamalar yaz.`;
+        const tierKey = webLlmTierLoaded || getSelectedTierKey();
+        const tierLabel = (MODEL_TIERS[tierKey] && MODEL_TIERS[tierKey].label) || 'Master';
+        return `Senin adın ${cfg.name || 'Nova AI'} (${tierLabel} modeli). ${meta.systemPrompt} ${toneTxt} ${memTxt} Her zaman akıcı Türkçe cevap ver. Cevaplarında kesinlikle emoji kullanma. Kısa geçiştirmeler yerine anlaşılır, adım adım ve doyurucu açıklamalar yaz.`;
+      }
+
+      function renderModelBar() {
+        const selKey = getSelectedTierKey();
+        const selTier = MODEL_TIERS[selKey];
+        document.querySelectorAll('.tier-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-tier') === selKey);
+        });
+        const setSelect = document.getElementById('setLocalModel');
+        if (setSelect && setSelect.value !== selKey) setSelect.value = selKey;
+
+        const qBtn = document.getElementById('quickLoadTierBtn');
+        if (qBtn) {
+          qBtn.classList.remove('active');
+          if (webLlmLoading) {
+            qBtn.disabled = true;
+            qBtn.textContent = `${selTier.label} %${webLlmProgressPct}`;
+          } else if (webLlmEngine && webLlmTierLoaded === selKey) {
+            qBtn.disabled = false;
+            qBtn.textContent = `${selTier.label} Aktif`;
+            qBtn.classList.add('active');
+          } else {
+            qBtn.disabled = false;
+            qBtn.textContent = `${selTier.label} Başlat`;
+          }
+        }
       }
 
       function updateWebLlmUi(statusText, pct) {
@@ -1020,25 +1118,27 @@
           if (bannerTxt && statusText) bannerTxt.textContent = statusText;
           if (bannerPct) bannerPct.textContent = webLlmProgressPct + '%';
         }
+        const selLabel = MODEL_TIERS[getSelectedTierKey()].label;
         if (loadBtn) {
           loadBtn.disabled = webLlmLoading;
           loadBtn.textContent = webLlmLoading
-            ? `İndiriliyor (${webLlmProgressPct}%)`
-            : (webLlmEngine ? 'Farklı Model Yükle' : 'Modeli İndir ve Başlat');
+            ? `${selLabel} İndiriliyor (${webLlmProgressPct}%)`
+            : (webLlmEngine ? `${selLabel} Modelini Yükle` : `${selLabel} Modelini Başlat`);
         }
         if (unloadBtn) {
           unloadBtn.style.display = webLlmEngine && !webLlmLoading ? 'inline-block' : 'none';
         }
         renderHeader();
+        renderModelBar();
       }
 
-      async function loadWebLlmModel() {
+      async function loadWebLlmModel(tierOverride) {
         if (webLlmLoading) return;
-        const selectedId = document.getElementById('setLocalModel')
-          ? document.getElementById('setLocalModel').value
-          : (cfg.localModel || 'Llama-3.2-1B-Instruct-q4f32_1-MLC');
-        cfg.localModel = selectedId;
+        const tierKey = (tierOverride && MODEL_TIERS[tierOverride]) ? tierOverride : getSelectedTierKey();
+        const tier = MODEL_TIERS[tierKey];
+        cfg.localTier = tierKey;
         saveState();
+        renderModelBar();
 
         if (!('gpu' in navigator)) {
           updateWebLlmUi('Bu tarayıcıda WebGPU desteği algılanmadı. Güncel Chrome veya Samsung Internet ile tekrar deneyebilirsin; şu an Hızlı Motor aktif.', 0);
@@ -1057,24 +1157,21 @@
         }
 
         const hasF16 = adapter.features && adapter.features.has('shader-f16');
-        let targetModel = selectedId;
-        if (!hasF16 && targetModel.includes('q4f16_1')) {
-          targetModel = 'Llama-3.2-1B-Instruct-q4f32_1-MLC';
-        }
-
         webLlmLoading = true;
-        updateWebLlmUi('Bağımsız yapay zekâ motoru indiriliyor... (İlk seferde Wi-Fi önerilir)', 2);
+        updateWebLlmUi(`${tier.label} hazırlanıyor...`, 2);
 
         try {
           if (webLlmEngine && typeof webLlmEngine.unload === 'function') {
             await webLlmEngine.unload();
             webLlmEngine = null;
             webLlmModelLoaded = null;
+            webLlmTierLoaded = null;
           }
           const webllm = await import('https://esm.run/@mlc-ai/web-llm');
           const list = (webllm.prebuiltAppConfig && webllm.prebuiltAppConfig.model_list) || [];
-          const exists = list.some(m => m.model_id === targetModel);
-          if (!exists && list.length) {
+          const preferred = hasF16 ? tier.candidatesF16.concat(tier.candidatesF32) : tier.candidatesF32.concat(tier.candidatesF16);
+          let targetModel = preferred.find(id => list.some(m => m.model_id === id));
+          if (!targetModel && list.length) {
             const fallback = list.find(m => m.model_id.includes('Llama-3.2-1B-Instruct')) || list[0];
             targetModel = fallback.model_id;
           }
@@ -1082,20 +1179,22 @@
           webLlmEngine = await webllm.CreateMLCEngine(targetModel, {
             initProgressCallback: (report) => {
               const p = typeof report.progress === 'number' ? report.progress * 100 : webLlmProgressPct;
-              const txt = report.text ? report.text : 'Model yükleniyor...';
+              const txt = report.text ? `${tier.label}: ${report.text}` : `${tier.label} yükleniyor...`;
               updateWebLlmUi(txt, p);
             }
           });
           webLlmModelLoaded = targetModel;
+          webLlmTierLoaded = tierKey;
           webLlmLoading = false;
-          updateWebLlmUi(`Bağımsız model hazır (${targetModel}). Artık API anahtarı olmadan doğrudan cihazında çalışıyor.`, 100);
-          showToast('Bağımsız YZ hazır');
+          updateWebLlmUi(`${tier.label} hazır. Artık API anahtarı olmadan doğrudan cihazında çalışıyor.`, 100);
+          showToast(`${tier.label} hazır`);
         } catch (err) {
           webLlmEngine = null;
           webLlmModelLoaded = null;
+          webLlmTierLoaded = null;
           webLlmLoading = false;
-          updateWebLlmUi('Model yüklenemedi: ' + (err && err.message ? err.message : 'Bilinmeyen hata') + '. Daha hafif bir model seçip (Qwen3 0.6B) veya Wi-Fi üzerinde tekrar deneyebilirsin.', 0);
-          showToast('Model yüklenemedi');
+          updateWebLlmUi(`${tier.label} yüklenemedi: ` + (err && err.message ? err.message : 'Bilinmeyen hata') + '. Telefon belleği dar geldiyse Master veya Speed seçip tekrar deneyebilirsin.', 0);
+          showToast(`${tier.label} yüklenemedi`);
         }
       }
 
@@ -1105,6 +1204,7 @@
         }
         webLlmEngine = null;
         webLlmModelLoaded = null;
+        webLlmTierLoaded = null;
         webLlmLoading = false;
         updateWebLlmUi('Bağımsız model durduruldu. Hızlı Motor aktif.', 0);
         showToast('Model durduruldu');
@@ -1112,16 +1212,34 @@
 
       async function streamWebLlm(chat, mode, onChunk) {
         const sysPrompt = buildSystemPrompt(mode);
-        const recent = chat.messages.slice(-10).map(m => ({
-          role: m.role === 'user' ? 'user' : 'assistant',
-          content: m.text || ''
-        }));
-        const messages = [{ role: 'system', content: sysPrompt }, ...recent];
+        const tier = MODEL_TIERS[webLlmTierLoaded || getSelectedTierKey()] || MODEL_TIERS.master;
+        const rawRecent = chat.messages
+          .filter(m => m && m.text && m.text.trim() && !m.text.startsWith('**Bağlantı Hatası:') && !m.text.startsWith('**Model Hatası:'))
+          .slice(-10)
+          .map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.text.trim()
+          }));
+        const merged = [];
+        for (const msg of rawRecent) {
+          if (merged.length && merged[merged.length - 1].role === msg.role) {
+            merged[merged.length - 1].content += '\n' + msg.content;
+          } else {
+            merged.push(msg);
+          }
+        }
+        while (merged.length && merged[0].role !== 'user') merged.shift();
+        while (merged.length && merged[merged.length - 1].role !== 'user') merged.pop();
+        if (!merged.length) {
+          merged.push({ role: 'user', content: 'Merhaba' });
+        }
+        const messages = [{ role: 'system', content: sysPrompt }, ...merged];
+        const baseTemp = mode === 'story' || mode === 'roleplay' ? 0.8 : 0.45;
         const stream = await webLlmEngine.chat.completions.create({
           messages,
           stream: true,
-          temperature: mode === 'story' || mode === 'roleplay' ? 0.8 : 0.45,
-          max_tokens: 1024
+          temperature: Math.max(0.2, baseTemp + (tier.tempOffset || 0)),
+          max_tokens: tier.maxTokens || 1024
         });
         let fullText = '';
         for await (const chunk of stream) {
@@ -1142,10 +1260,11 @@
         const hasKey = Boolean(cfg.apiKey && cfg.apiKey.trim().length > 12);
         pill.classList.remove('live', 'loading');
         if (webLlmLoading) {
-          pill.textContent = `İndiriliyor %${webLlmProgressPct}`;
+          const selLabel = MODEL_TIERS[getSelectedTierKey()].label;
+          pill.textContent = `${selLabel} %${webLlmProgressPct}`;
           pill.classList.add('loading');
-        } else if (webLlmEngine) {
-          pill.textContent = 'Bağımsız YZ';
+        } else if (webLlmEngine && webLlmTierLoaded) {
+          pill.textContent = MODEL_TIERS[webLlmTierLoaded].label;
           pill.classList.add('live');
         } else if (hasKey) {
           pill.textContent = 'Canlı YZ';
@@ -1403,10 +1522,15 @@
           }
         } catch (err) {
           isBusy = false;
-          chat.messages.push({
-            role: 'ai',
-            text: `**Bağlantı Hatası:** ${err.message}\n\nAyarlar'dan API anahtarını veya seçili modeli kontrol edip tekrar deneyebilirsin.`
-          });
+          const errText = webLlmEngine
+            ? `**Model Hatası:** ${err && err.message ? err.message : 'Bilinmeyen hata'}\n\nYeni sohbet açıp tekrar deneyebilir veya Ayarlar'dan daha hafif bir model seçebilirsin.`
+            : `**Bağlantı Hatası:** ${err && err.message ? err.message : 'Bilinmeyen hata'}\n\nAyarlar'dan API anahtarını veya seçili modeli kontrol edip tekrar deneyebilirsin.`;
+          const lastMsg = chat.messages[chat.messages.length - 1];
+          if (lastMsg && lastMsg.role === 'ai' && !lastMsg.text) {
+            lastMsg.text = errText;
+          } else {
+            chat.messages.push({ role: 'ai', text: errText, ts: Date.now() });
+          }
         } finally {
           isBusy = false;
           document.getElementById('sendBtn').disabled = false;
@@ -1425,11 +1549,11 @@
         document.getElementById('setAiName').value = cfg.name || 'Nova AI';
         document.getElementById('setTone').value = cfg.tone || 'kanka';
         document.getElementById('setMemory').value = cfg.memory || '';
-        document.getElementById('setLocalModel').value = cfg.localModel || 'Llama-3.2-1B-Instruct-q4f32_1-MLC';
+        document.getElementById('setLocalModel').value = getSelectedTierKey();
         document.getElementById('setModel').value = cfg.model || 'gemini-2.5-flash';
         document.getElementById('setApiKey').value = cfg.apiKey || '';
-        if (webLlmEngine) {
-          updateWebLlmUi(`Bağımsız model aktif (${webLlmModelLoaded}). Anahtar olmadan cihazında çalışıyor.`, 100);
+        if (webLlmEngine && webLlmTierLoaded) {
+          updateWebLlmUi(`${MODEL_TIERS[webLlmTierLoaded].label} aktif. Anahtar olmadan cihazında çalışıyor.`, 100);
         } else if (!webLlmLoading) {
           const gpuNote = ('gpu' in navigator)
             ? 'WebGPU desteği algılandı. İndirdiğin model tarayıcı önbelleğinde kalır ve anahtar olmadan çalışır.'
@@ -1443,6 +1567,7 @@
       function renderAll() {
         renderHeader();
         renderModeBar();
+        renderModelBar();
         renderChatList();
         renderMessages();
       }
@@ -1491,20 +1616,55 @@
         reader.readAsDataURL(file);
       });
 
-      document.getElementById('loadWebLlmBtn').addEventListener('click', loadWebLlmModel);
+      document.querySelectorAll('.tier-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (webLlmLoading) return;
+          const t = btn.getAttribute('data-tier');
+          if (!MODEL_TIERS[t]) return;
+          cfg.localTier = t;
+          saveState();
+          renderModelBar();
+          const label = MODEL_TIERS[t].label;
+          if (webLlmEngine && webLlmTierLoaded === t) {
+            showToast(`${label} zaten aktif`);
+          } else {
+            showToast(`${label} seçildi — Başlat'a dokun`);
+          }
+        });
+      });
+
+      document.getElementById('quickLoadTierBtn').addEventListener('click', () => {
+        const t = getSelectedTierKey();
+        if (webLlmEngine && webLlmTierLoaded === t) {
+          unloadWebLlmModel();
+        } else {
+          loadWebLlmModel(t);
+        }
+      });
+
+      document.getElementById('setLocalModel').addEventListener('change', (e) => {
+        const t = e.target.value;
+        if (MODEL_TIERS[t]) {
+          cfg.localTier = t;
+          saveState();
+          updateWebLlmUi(null, webLlmLoading ? webLlmProgressPct : (webLlmEngine ? 100 : 0));
+        }
+      });
+
+      document.getElementById('loadWebLlmBtn').addEventListener('click', () => loadWebLlmModel());
       document.getElementById('unloadWebLlmBtn').addEventListener('click', unloadWebLlmModel);
 
       document.getElementById('saveSettingsBtn').addEventListener('click', () => {
         cfg.name = (document.getElementById('setAiName').value || '').trim() || 'Nova AI';
         cfg.tone = document.getElementById('setTone').value;
         cfg.memory = (document.getElementById('setMemory').value || '').trim();
-        cfg.localModel = document.getElementById('setLocalModel').value;
+        cfg.localTier = document.getElementById('setLocalModel').value;
         cfg.model = document.getElementById('setModel').value;
         cfg.apiKey = (document.getElementById('setApiKey').value || '').trim();
         saveState();
         closeSettings();
         renderAll();
-        showToast(webLlmEngine ? 'Bağımsız YZ aktif' : (cfg.apiKey.length > 12 ? 'Canlı YZ bağlandı' : 'Ayarlar kaydedildi'));
+        showToast(webLlmEngine && webLlmTierLoaded ? `${MODEL_TIERS[webLlmTierLoaded].label} aktif` : (cfg.apiKey.length > 12 ? 'Canlı YZ bağlandı' : 'Ayarlar kaydedildi'));
       });
 
       document.getElementById('exportChatsBtn').addEventListener('click', () => {
