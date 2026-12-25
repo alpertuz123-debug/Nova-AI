@@ -29,7 +29,7 @@
       --reader-font: Georgia, "Palatino Linotype", serif;
       --reader-size: 19px;
       --reader-lh: 1.75;
-      --reader-width-pct: 92%;
+      --reader-width-pct: 90%;
     }
 
     [data-theme="midnight"] {
@@ -250,7 +250,6 @@
       margin: 0 0 12px;
     }
 
-    /* Featured Card */
     .featured-card {
       background: var(--surface-solid);
       border: 1px solid var(--border);
@@ -375,7 +374,6 @@
       flex-shrink: 0;
     }
 
-    /* Other Books Grid */
     .books-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -434,7 +432,6 @@
       color: var(--danger);
     }
 
-    /* Empty State */
     .empty-state {
       background: var(--surface-solid);
       border: 1px dashed var(--border);
@@ -476,7 +473,6 @@
       gap: 10px;
     }
 
-    /* Drag Overlay */
     #drop-overlay {
       position: fixed;
       inset: 0;
@@ -549,30 +545,28 @@
     }
 
     .reader-stage {
-      flex: 1;
+      display: block;
       width: 100%;
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 76px 12px 104px;
+      padding: 76px 10px 110px;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
       user-select: text;
       touch-action: pan-y;
     }
 
     .reflow-container {
       width: var(--reader-width-pct);
-      max-width: 100%;
+      margin: 0 auto;
       font-family: var(--reader-font);
       font-size: var(--reader-size);
       line-height: var(--reader-lh);
       word-break: break-word;
-      transition: width 0.12s ease;
     }
 
     .reflow-container p {
       margin: 0 0 1.05em;
+      text-align: left;
     }
 
     .reflow-container mark.hl-yellow {
@@ -605,15 +599,12 @@
 
     .canvas-container {
       width: var(--reader-width-pct);
-      max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      transition: width 0.12s ease;
+      margin: 0 auto;
+      display: block;
     }
 
     #pdf-canvas {
+      display: block;
       width: 100% !important;
       height: auto !important;
       border-radius: 8px;
@@ -750,7 +741,11 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    #drawer-backdrop.light-backdrop {
+      background: rgba(0, 0, 0, 0.12);
     }
 
     .drawer {
@@ -769,7 +764,7 @@
     }
 
     .drawer-header {
-      height: 56px;
+      height: 52px;
       padding: 0 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -812,7 +807,7 @@
     }
 
     .setting-group {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .setting-label {
@@ -899,7 +894,6 @@
       font-size: 13px;
     }
 
-    /* Notes / Bookmarks / Search items */
     .note-compose {
       display: flex;
       flex-direction: column;
@@ -981,7 +975,6 @@
       padding: 28px 10px;
     }
 
-    /* Confirm Modal */
     #confirm-modal {
       position: fixed;
       inset: 0;
@@ -1031,7 +1024,6 @@
       font-size: 13px;
     }
 
-    /* Toast */
     #toast {
       position: fixed;
       top: 68px;
@@ -1049,7 +1041,7 @@
       pointer-events: none;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 700px) {
       .featured-card {
         flex-direction: column;
         align-items: flex-start;
@@ -1060,7 +1052,20 @@
         justify-content: flex-end;
       }
       .reader-stage {
-        padding: 70px 8px 96px;
+        padding: 70px 6px 100px;
+      }
+      /* Mobilde Ayarlar alt panel olarak açılır, böylece metin canlı izlenir */
+      #settings-drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 52vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-radius: 18px 18px 0 0;
       }
     }
   </style>
@@ -1216,6 +1221,30 @@
     </div>
     <div class="drawer-body">
       <div class="setting-group">
+        <div class="setting-label">
+          <span>Metin Genişliği</span>
+          <span id="val-width" class="setting-val">%90</span>
+        </div>
+        <input id="range-width" class="full-range" type="range" min="50" max="100" step="2" value="90" />
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Punto</span>
+          <span id="val-size" class="setting-val">19px</span>
+        </div>
+        <input id="range-size" class="full-range" type="range" min="14" max="28" step="1" value="19" />
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Satır Aralığı</span>
+          <span id="val-lh" class="setting-val">1.75</span>
+        </div>
+        <input id="range-lh" class="full-range" type="range" min="1.35" max="2.2" step="0.05" value="1.75" />
+      </div>
+
+      <div class="setting-group">
         <div class="setting-label"><span>Tema</span></div>
         <div class="theme-grid">
           <button class="theme-chip" data-theme-pick="soft-dark">
@@ -1242,30 +1271,6 @@
       </div>
 
       <div class="setting-group">
-        <div class="setting-label">
-          <span>Punto</span>
-          <span id="val-size" class="setting-val">19px</span>
-        </div>
-        <input id="range-size" class="full-range" type="range" min="14" max="28" step="1" value="19" />
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label">
-          <span>Satır Aralığı</span>
-          <span id="val-lh" class="setting-val">1.75</span>
-        </div>
-        <input id="range-lh" class="full-range" type="range" min="1.35" max="2.2" step="0.05" value="1.75" />
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label">
-          <span>Metin Genişliği</span>
-          <span id="val-width" class="setting-val">%92</span>
-        </div>
-        <input id="range-width" class="full-range" type="range" min="60" max="100" step="2" value="92" />
-      </div>
-
-      <div class="setting-group">
         <label class="toggle-row">
           <span>Orijinal Mod Koyu Filtre</span>
           <input id="toggle-canvas-dark" type="checkbox" checked />
@@ -1286,10 +1291,7 @@
     </div>
   </div>
 
-  <!-- Sürükle-Bırak Göstergesi -->
   <div id="drop-overlay" class="hidden">PDF dosyasını buraya bırak</div>
-
-  <!-- Bildirim -->
   <div id="toast" class="hidden"></div>
 
   <script>
@@ -1306,7 +1308,7 @@
       const DB_NAME = 'SadePdfOkuyucuDB';
       const DB_VERSION = 1;
       const STORE_BOOKS = 'books';
-      const SETTINGS_KEY = 'sade_pdf_settings_v3';
+      const SETTINGS_KEY = 'sade_pdf_settings_v4';
       const THEMES = ['soft-dark', 'midnight', 'warm-cream', 'clean-light'];
       const COVER_PALETTES = [
         ['#2c3e6b', '#1b2645'],
@@ -1322,7 +1324,7 @@
         font: 'serif',
         size: 19,
         lh: 1.75,
-        widthPct: 92,
+        widthPct: 90,
         canvasDarkFilter: true
       };
 
@@ -1401,7 +1403,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             const merged = Object.assign({}, DEFAULT_SETTINGS, parsed);
-            merged.widthPct = Math.min(100, Math.max(60, Number(merged.widthPct) || 92));
+            merged.widthPct = Math.min(100, Math.max(50, Number(merged.widthPct) || 90));
             return merged;
           }
         } catch (e) {}
@@ -1424,6 +1426,10 @@
         root.setProperty('--reader-size', s.size + 'px');
         root.setProperty('--reader-lh', String(s.lh));
         root.setProperty('--reader-width-pct', s.widthPct + '%');
+
+        // Doğrudan container genişliklerine de uygula
+        el.reflowContainer.style.width = s.widthPct + '%';
+        el.canvasContainer.style.width = s.widthPct + '%';
 
         el.rangeSize.value = s.size;
         el.rangeLh.value = s.lh;
@@ -1764,6 +1770,7 @@
         }
 
         updateModeUI();
+        applySettings();
         await renderCurrentPage();
       }
 
@@ -1810,6 +1817,7 @@
         if (svgPath) svgPath.setAttribute('fill', isBookmarked ? 'currentColor' : 'none');
       }
 
+      // Akıllı paragraf birleştirme: tek tek satırları bölmez, gerçek paragrafları korur
       async function getPageText(pageNum) {
         if (state.pageTextCache[pageNum] !== undefined) {
           return state.pageTextCache[pageNum];
@@ -1824,22 +1832,71 @@
         if (!state.pdfDoc) return '';
         const page = await state.pdfDoc.getPage(pageNum);
         const tc = await page.getTextContent();
-        let paragraphs = [];
-        let currentLine = '';
-        let lastY = null;
 
+        // Önce aynı satırdaki parçaları Y koordinatına göre grupla
+        const lines = [];
         for (const item of tc.items) {
           const str = item.str || '';
-          const y = item.transform ? item.transform[5] : null;
-          if (lastY !== null && y !== null && Math.abs(y - lastY) > 18) {
-            if (currentLine.trim()) paragraphs.push(currentLine.trim());
-            currentLine = str;
+          if (!str && !item.hasEOL) continue;
+          const y = item.transform ? item.transform[5] : 0;
+          const x = item.transform ? item.transform[4] : 0;
+          const lastLine = lines[lines.length - 1];
+          if (lastLine && Math.abs(lastLine.y - y) <= 4) {
+            lastLine.text += (lastLine.text && !lastLine.text.endsWith(' ') && !str.startsWith(' ') ? ' ' : '') + str;
           } else {
-            currentLine += (currentLine && !currentLine.endsWith(' ') && !str.startsWith(' ') ? ' ' : '') + str;
+            lines.push({ y, x, text: str });
           }
-          if (y !== null) lastY = y;
         }
-        if (currentLine.trim()) paragraphs.push(currentLine.trim());
+
+        const cleanLines = lines.map(l => ({
+          y: l.y,
+          x: l.x,
+          text: l.text.replace(/\s+/g, ' ').trim()
+        })).filter(l => l.text.length > 0);
+
+        if (!cleanLines.length) {
+          state.pageTextCache[pageNum] = '';
+          return '';
+        }
+
+        // Sayfadaki normal satır aralığını (medyan dy) hesapla
+        const gaps = [];
+        for (let i = 1; i < cleanLines.length; i++) {
+          const dy = Math.abs(cleanLines[i - 1].y - cleanLines[i].y);
+          if (dy > 4 && dy < 80) gaps.push(dy);
+        }
+        gaps.sort((a, c) => a - c);
+        const normalGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 16;
+
+        // Normal sol kenar hizasını bul (paragraf girintisi tespiti için)
+        const xs = cleanLines.map(l => l.x).sort((a, c) => a - c);
+        const baseLeftX = xs[Math.floor(xs.length * 0.2)] || 0;
+
+        const paragraphs = [];
+        let currentPara = cleanLines[0].text;
+
+        for (let i = 1; i < cleanLines.length; i++) {
+          const prev = cleanLines[i - 1];
+          const curr = cleanLines[i];
+          const dy = Math.abs(prev.y - curr.y);
+          const hasBigGap = dy > normalGap * 1.45;
+          const hasIndent = (curr.x - baseLeftX) > 10 && /[.!?:”"»…]$/.test(prev.text);
+          const isShortEnd = prev.text.length < 42 && /[.!?:”"»…]$/.test(prev.text);
+
+          if (hasBigGap || hasIndent || isShortEnd) {
+            paragraphs.push(currentPara.trim());
+            currentPara = curr.text;
+          } else {
+            // Tireyle bölünmüş kelimeyi birleştir
+            if (currentPara.endsWith('-') && /^[a-zçğıöşü]/.test(curr.text)) {
+              currentPara = currentPara.slice(0, -1) + curr.text;
+            } else {
+              currentPara += ' ' + curr.text;
+            }
+          }
+        }
+        if (currentPara.trim()) paragraphs.push(currentPara.trim());
+
         const joined = paragraphs.join('\n\n');
         state.pageTextCache[pageNum] = joined;
         return joined;
@@ -1906,7 +1963,7 @@
         }
         const page = await state.pdfDoc.getPage(pageNum);
         const baseViewport = page.getViewport({ scale: 1 });
-        const availWidth = Math.min(window.innerWidth - 24, 900);
+        const availWidth = Math.min(window.innerWidth - 20, 920);
         const scale = Math.max(1.0, availWidth / baseViewport.width);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = page.getViewport({ scale: scale * dpr });
@@ -2029,14 +2086,16 @@
       }
 
       // ======================== ÇEKMECELER & SEÇİM ========================
-      function openDrawer(drawerEl) {
+      function openDrawer(drawerEl, isSettings) {
         closeAllDrawers();
+        el.drawerBackdrop.classList.toggle('light-backdrop', !!isSettings);
         el.drawerBackdrop.classList.remove('hidden');
         drawerEl.classList.remove('hidden');
       }
 
       function closeAllDrawers() {
         el.drawerBackdrop.classList.add('hidden');
+        el.drawerBackdrop.classList.remove('light-backdrop');
         el.toolsDrawer.classList.add('hidden');
         el.settingsDrawer.classList.add('hidden');
       }
@@ -2171,10 +2230,10 @@
         el.panelBtn.addEventListener('click', () => {
           renderNotesTab();
           renderBookmarksTab();
-          openDrawer(el.toolsDrawer);
+          openDrawer(el.toolsDrawer, false);
         });
 
-        el.settingsBtn.addEventListener('click', () => openDrawer(el.settingsDrawer));
+        el.settingsBtn.addEventListener('click', () => openDrawer(el.settingsDrawer, true));
         el.closeToolsBtn.addEventListener('click', closeAllDrawers);
         el.closeSettingsBtn.addEventListener('click', closeAllDrawers);
         el.drawerBackdrop.addEventListener('click', closeAllDrawers);
@@ -2346,21 +2405,29 @@
           });
         });
 
-        el.rangeSize.addEventListener('input', (e) => {
+        const onSizeChange = (e) => {
           state.settings.size = Number(e.target.value);
           saveSettings();
           applySettings();
-        });
-        el.rangeLh.addEventListener('input', (e) => {
+        };
+        const onLhChange = (e) => {
           state.settings.lh = Number(e.target.value);
           saveSettings();
           applySettings();
-        });
-        el.rangeWidth.addEventListener('input', (e) => {
+        };
+        const onWidthChange = (e) => {
           state.settings.widthPct = Number(e.target.value);
           saveSettings();
           applySettings();
-        });
+        };
+
+        el.rangeSize.addEventListener('input', onSizeChange);
+        el.rangeSize.addEventListener('change', onSizeChange);
+        el.rangeLh.addEventListener('input', onLhChange);
+        el.rangeLh.addEventListener('change', onLhChange);
+        el.rangeWidth.addEventListener('input', onWidthChange);
+        el.rangeWidth.addEventListener('change', onWidthChange);
+
         el.toggleCanvasDark.addEventListener('change', (e) => {
           state.settings.canvasDarkFilter = e.target.checked;
           saveSettings();
