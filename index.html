@@ -1,82 +1,97 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="soft-dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#181a1f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Okuyucu — Sade PDF Kitaplık</title>
+  <title>Kitaplığım — PDF Okuyucu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- PDF.js CDN (Savunmacı yükleme) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
   <style>
-    :root {
-      --bg: #181a1f;
-      --surface-solid: #21242b;
-      --surface-elevated: #2a2e38;
-      --border: #323744;
-      --text: #e6e9f0;
-      --text-muted: #9aa2b4;
-      --accent: #7c8cff;
-      --accent-soft: #2a2f4a;
-      --danger: #e06c75;
-      --hl-yellow: rgba(245, 208, 76, 0.32);
-      --hl-coral: rgba(235, 111, 118, 0.32);
-      --hl-purple: rgba(169, 130, 255, 0.32);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-      --radius: 14px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
-      --reader-font: Georgia, "Palatino Linotype", serif;
-      --reader-size: 19px;
-      --reader-lh: 1.78;
-      --reader-width-pct: 100%;
+    /* 4 Göz Yormayan, %100 Opak Tema */
+    :root,
+    [data-theme="dark"] {
+      --bg-main: #181a20;
+      --surface-solid: #22252e;
+      --bg-elevated: #2b303c;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #333947;
+      --accent: #818cf8;
+      --accent-solid: #6366f1;
+      --accent-soft: #2a2e45;
+      --hl-yellow: rgba(250, 204, 21, 0.28);
+      --hl-yellow-b: #eab308;
+      --hl-coral: rgba(251, 113, 133, 0.28);
+      --hl-coral-b: #f43f5e;
+      --hl-purple: rgba(192, 132, 252, 0.28);
+      --hl-purple-b: #a855f7;
     }
 
-    [data-theme="midnight"] {
-      --bg: #101624;
-      --surface-solid: #172033;
-      --surface-elevated: #1f2c45;
-      --border: #2a3958;
-      --text: #e4eaf7;
-      --text-muted: #8fa1c2;
-      --accent: #6ea8fe;
-      --accent-soft: #1f3354;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    [data-theme="navy"] {
+      --bg-main: #111827;
+      --surface-solid: #1e293b;
+      --bg-elevated: #28354a;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-subtle: #334155;
+      --accent: #60a5fa;
+      --accent-solid: #3b82f6;
+      --accent-soft: #1d3354;
+      --hl-yellow: rgba(250, 204, 21, 0.28);
+      --hl-yellow-b: #eab308;
+      --hl-coral: rgba(251, 113, 133, 0.28);
+      --hl-coral-b: #f43f5e;
+      --hl-purple: rgba(192, 132, 252, 0.28);
+      --hl-purple-b: #a855f7;
     }
 
-    [data-theme="warm-cream"] {
-      --bg: #f4eee1;
-      --surface-solid: #ece4d3;
-      --surface-elevated: #e3d9c3;
-      --border: #d5c8ae;
-      --text: #2c261d;
-      --text-muted: #6e6251;
-      --accent: #8c5a2b;
-      --accent-soft: #e2d2ba;
-      --danger: #b84242;
-      --hl-yellow: rgba(235, 190, 40, 0.35);
-      --hl-coral: rgba(220, 95, 95, 0.28);
-      --hl-purple: rgba(145, 100, 225, 0.26);
-      --shadow: 0 10px 24px rgba(44, 38, 29, 0.14);
+    [data-theme="sepia"] {
+      --bg-main: #f4efe6;
+      --surface-solid: #eae1d2;
+      --bg-elevated: #dfd3bf;
+      --text-main: #2d261e;
+      --text-muted: #6e6050;
+      --border-subtle: #d4c5ae;
+      --accent: #9a5b2c;
+      --accent-solid: #9a5b2c;
+      --accent-soft: #e2d1bc;
+      --hl-yellow: rgba(234, 179, 8, 0.34);
+      --hl-yellow-b: #ca8a04;
+      --hl-coral: rgba(244, 63, 94, 0.24);
+      --hl-coral-b: #e11d48;
+      --hl-purple: rgba(168, 85, 247, 0.24);
+      --hl-purple-b: #9333ea;
     }
 
-    [data-theme="clean-light"] {
-      --bg: #f7f8fa;
+    [data-theme="light"] {
+      --bg-main: #f8f9fa;
       --surface-solid: #ffffff;
-      --surface-elevated: #eff1f5;
-      --border: #dde1ea;
-      --text: #1c2028;
-      --text-muted: #646d7e;
-      --accent: #4c63e6;
-      --accent-soft: #e6eafe;
-      --danger: #d1434b;
-      --hl-yellow: rgba(250, 204, 21, 0.38);
-      --hl-coral: rgba(244, 114, 128, 0.3);
-      --hl-purple: rgba(167, 139, 250, 0.3);
-      --shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+      --bg-elevated: #eef0f4;
+      --text-main: #1f2328;
+      --text-muted: #656d76;
+      --border-subtle: #d8dee4;
+      --accent: #4f46e5;
+      --accent-solid: #4f46e5;
+      --accent-soft: #eef2ff;
+      --hl-yellow: rgba(253, 224, 71, 0.5);
+      --hl-yellow-b: #ca8a04;
+      --hl-coral: rgba(253, 164, 175, 0.5);
+      --hl-coral-b: #e11d48;
+      --hl-purple: rgba(216, 180, 254, 0.5);
+      --hl-purple-b: #9333ea;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -84,2364 +99,1988 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
+      overflow-x: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    button, input, textarea, select {
-      font-family: inherit;
-      color: inherit;
+    .surface {
+      background-color: var(--surface-solid);
+      border-color: var(--border-subtle);
     }
 
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      padding: 0;
+    .elevated {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-subtle);
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    /* ========================
-       ANA MENÜ (KİTAPLIK)
-    ======================== */
-    #library-view {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .lib-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface-solid);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-    }
-
-    .lib-header-inner {
-      max-width: 1060px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lib-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .text-muted {
+      color: var(--text-muted);
     }
 
     .icon-btn {
       width: 38px;
       height: 38px;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text);
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.15s ease, color 0.15s ease;
-      flex-shrink: 0;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+      cursor: pointer;
     }
-
     .icon-btn:hover {
-      background: var(--surface-elevated);
+      background-color: var(--bg-elevated);
     }
 
-    .icon-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
+    /* Okuyucu Tipografi */
+    .font-serif-reader { font-family: 'Lora', Georgia, serif; }
+    .font-sans-reader { font-family: 'Inter', system-ui, sans-serif; }
 
-    .primary-btn {
-      height: 38px;
-      padding: 0 15px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: opacity 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .primary-btn:hover {
-      opacity: 0.92;
-    }
-
-    .secondary-btn {
-      height: 38px;
-      padding: 0 14px;
-      border-radius: 10px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-weight: 500;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-    }
-
-    .secondary-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .lib-main {
-      max-width: 1060px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 24px 20px 64px;
-      flex: 1;
-    }
-
-    .lib-stats {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .section-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin: 0 0 12px;
-    }
-
-    .featured-card {
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      margin-bottom: 28px;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
-
-    .featured-card:hover {
-      border-color: var(--accent);
-    }
-
-    .book-cover {
-      width: 72px;
-      height: 98px;
-      border-radius: 10px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px 9px;
-      color: #ffffff;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .book-cover-sm {
-      width: 48px;
-      height: 64px;
-      border-radius: 8px;
-      padding: 7px 6px;
-    }
-
-    .cover-spine {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 6px;
-      background: rgba(0, 0, 0, 0.25);
-    }
-
-    .cover-abbr {
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
-      margin-left: 4px;
-      line-height: 1;
-    }
-
-    .book-cover-sm .cover-abbr {
-      font-size: 13px;
-    }
-
-    .cover-lines {
-      margin-left: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      opacity: 0.65;
-    }
-
-    .cover-lines span {
-      display: block;
-      height: 2px;
-      background: #ffffff;
-      border-radius: 2px;
-    }
-
-    .featured-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .featured-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .book-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 8px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .book-meta-line {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .books-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
-    }
-
-    .book-card {
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
-
-    .book-card:hover {
-      border-color: var(--accent);
-    }
-
-    .book-card-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .book-card-title {
-      font-size: 15px;
-      font-weight: 600;
-      margin: 0 0 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .book-card-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .delete-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .delete-btn:hover {
-      background: var(--surface-elevated);
-      color: var(--danger);
-    }
-
-    .empty-state {
-      background: var(--surface-solid);
-      border: 1px dashed var(--border);
-      border-radius: 18px;
-      padding: 48px 24px;
-      text-align: center;
-      max-width: 520px;
-      margin: 48px auto 0;
-    }
-
-    .empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-
-    .empty-state h2 {
-      margin: 0 0 8px;
-      font-size: 19px;
-    }
-
-    .empty-state p {
-      margin: 0 0 22px;
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    .empty-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    #drop-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: var(--surface-solid);
-      border: 3px dashed var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--accent);
-      pointer-events: none;
-    }
-
-    /* ========================
-       OKUYUCU EKRANI (FERAH & GENİŞ)
-    ======================== */
-    #reader-view {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .reader-topbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 54px;
-      z-index: 40;
-      background: var(--surface-solid);
-      border-bottom: 1px solid var(--border);
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      transition: transform 0.22s ease, opacity 0.22s ease;
-    }
-
-    .focus-mode .reader-topbar {
-      transform: translateY(-105%);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .reader-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .reader-title {
-      font-size: 15px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .reader-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .reader-stage {
-      display: block;
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 72px 24px 104px;
-      min-height: 100vh;
-      user-select: text;
-      touch-action: pan-y;
-    }
-
-    .reflow-container {
-      width: var(--reader-width-pct);
-      margin: 0 auto;
-      font-family: var(--reader-font);
-      font-size: var(--reader-size);
-      line-height: var(--reader-lh);
+    .reader-text p {
+      margin: 0 0 1.2em 0;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
-    .reflow-container p {
-      margin: 0 0 1.08em;
-      text-align: left;
-    }
-
-    .reflow-container mark.hl-yellow {
-      background: var(--hl-yellow);
+    /* Vurgular */
+    mark.hl {
       color: inherit;
-      padding: 1px 2px;
-      border-radius: 3px;
+      padding: 0.05em 0.14em;
+      border-radius: 4px;
+      cursor: pointer;
     }
+    mark.hl-yellow { background-color: var(--hl-yellow); border-bottom: 2px solid var(--hl-yellow-b); }
+    mark.hl-coral { background-color: var(--hl-coral); border-bottom: 2px solid var(--hl-coral-b); }
+    mark.hl-purple { background-color: var(--hl-purple); border-bottom: 2px solid var(--hl-purple-b); }
 
-    .reflow-container mark.hl-coral {
-      background: var(--hl-coral);
-      color: inherit;
-      padding: 1px 2px;
-      border-radius: 3px;
-    }
-
-    .reflow-container mark.hl-purple {
-      background: var(--hl-purple);
-      color: inherit;
-      padding: 1px 2px;
-      border-radius: 3px;
-    }
-
-    .reflow-container mark.search-hit {
-      background: var(--accent);
+    mark.search-hl {
+      background-color: var(--accent-solid);
       color: #ffffff;
-      padding: 1px 3px;
-      border-radius: 3px;
+      padding: 0.06em 0.2em;
+      border-radius: 4px;
     }
 
-    .canvas-container {
-      width: var(--reader-width-pct);
-      margin: 0 auto;
-      display: block;
+    /* Orijinal Sayfa Koyu Tema Filtresi */
+    .canvas-invert-dark {
+      filter: invert(0.88) hue-rotate(180deg) contrast(0.92) brightness(0.96);
+    }
+    .canvas-invert-sepia {
+      filter: sepia(0.24) contrast(0.95) brightness(0.96);
     }
 
-    #pdf-canvas {
-      display: block;
-      width: 100% !important;
-      height: auto !important;
-      border-radius: 8px;
-      box-shadow: var(--shadow);
-      background: #ffffff;
-      transition: filter 0.2s ease;
-    }
-
-    #pdf-canvas.dark-filter {
-      filter: invert(0.88) hue-rotate(180deg) contrast(0.92);
-    }
-
-    .page-loading {
-      color: var(--text-muted);
-      font-size: 14px;
-      padding: 40px 0;
-      text-align: center;
-    }
-
-    /* Floating Pill Navigation Bar (100% Opaque) */
+    /* Tek Yüzen Alt Kapsül Menü (%100 Opak) */
     #floating-nav {
       position: fixed;
-      left: 50%;
       bottom: 16px;
+      left: 50%;
       transform: translateX(-50%);
-      z-index: 40;
+      width: calc(100% - 32px);
+      max-width: 440px;
       height: 46px;
-      max-width: calc(100vw - 24px);
-      width: 420px;
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
       border-radius: 999px;
-      box-shadow: var(--shadow);
-      padding: 0 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      background-color: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
       transition: transform 0.22s ease, opacity 0.22s ease;
+      z-index: 30;
     }
 
-    .focus-mode #floating-nav {
-      transform: translate(-50%, 90px);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .nav-arrow {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .nav-arrow:hover:not(:disabled) {
-      background: var(--surface-elevated);
-    }
-
-    .nav-arrow:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    .page-slider {
-      flex: 1;
+    /* Özel İnce Range Slider */
+    .slim-slider {
       -webkit-appearance: none;
       appearance: none;
       height: 4px;
       border-radius: 999px;
-      background: var(--border);
+      background-color: var(--bg-elevated);
       outline: none;
-      min-width: 80px;
     }
-
-    .page-slider::-webkit-slider-thumb {
+    .slim-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 14px;
       height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      cursor: pointer;
-    }
-
-    .page-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: none;
-      cursor: pointer;
-    }
-
-    .nav-status {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      white-space: nowrap;
-      padding: 0 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Selection Highlight Popup */
-    #selection-bar {
-      position: fixed;
-      z-index: 60;
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      padding: 6px 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hl-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
-    }
-
-    .hl-dot[data-color="yellow"] { background: #eab308; }
-    .hl-dot[data-color="coral"] { background: #ef6b73; }
-    .hl-dot[data-color="purple"] { background: #9b72f2; }
-
-    /* Drawers & Backdrop */
-    #drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.45);
-    }
-
-    #drawer-backdrop.light-backdrop {
-      background: rgba(0, 0, 0, 0.12);
-    }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 340px;
-      max-width: 92vw;
-      z-index: 55;
-      background: var(--surface-solid);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
-    }
-
-    .drawer-header {
-      height: 52px;
-      padding: 0 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-
-    .drawer-header h3 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .drawer-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-solid);
-      flex-shrink: 0;
-    }
-
-    .drawer-tab {
-      flex: 1;
-      height: 42px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-bottom: 2px solid transparent;
-    }
-
-    .drawer-tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-    }
-
-    .setting-group {
-      margin-bottom: 18px;
-    }
-
-    .setting-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-
-    .setting-val {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .theme-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .theme-chip {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      font-size: 13px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .theme-chip.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .theme-swatch {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1px solid rgba(128, 128, 128, 0.4);
-      flex-shrink: 0;
-    }
-
-    .font-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .pill-choice {
-      flex: 1;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .pill-choice.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .full-range {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .note-compose {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .text-input, .text-area {
-      width: 100%;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .text-input:focus, .text-area:focus {
-      border-color: var(--accent);
-    }
-
-    .text-area {
-      resize: vertical;
-      min-height: 64px;
-    }
-
-    .item-card {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-
-    .item-card:hover {
-      border-color: var(--accent);
-    }
-
-    .item-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .item-quote {
-      font-size: 13px;
-      line-height: 1.45;
-      padding-left: 8px;
-      border-left: 3px solid var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .item-quote.c-yellow { border-left-color: #eab308; }
-    .item-quote.c-coral { border-left-color: #ef6b73; }
-    .item-quote.c-purple { border-left-color: #9b72f2; }
-
-    .item-note {
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text);
-    }
-
-    .export-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .empty-mini {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-      padding: 28px 10px;
-    }
-
-    #confirm-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(0, 0, 0, 0.58);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 360px;
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .modal-box h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-    }
-
-    .modal-box p {
-      margin: 0 0 18px;
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .danger-btn {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 10px;
-      background: var(--danger);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 13px;
-    }
-
-    #toast {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 95;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: var(--shadow);
+      background-color: var(--accent-solid);
+      cursor: pointer;
+      border: 2px solid var(--surface-solid);
+    }
+    .slim-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background-color: var(--accent-solid);
+      cursor: pointer;
+      border: 2px solid var(--surface-solid);
+    }
+
+    /* Odak Modu */
+    body.focus-mode #readerTopBar {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.focus-mode #floating-nav {
+      transform: translate(-50%, 84px);
+      opacity: 0;
       pointer-events: none;
     }
 
-    @media (max-width: 700px) {
-      .lib-header {
-        padding: 10px 14px;
-      }
-      .lib-main {
-        padding: 18px 14px 56px;
-      }
-      .featured-card {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
-        padding: 16px;
-      }
-      .card-actions {
-        width: 100%;
-        justify-content: flex-end;
-      }
-      .reader-stage {
-        padding: 68px 14px 96px;
-      }
-      #settings-drawer {
-        top: auto;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        max-width: 100%;
-        max-height: 52vh;
-        border-left: none;
-        border-top: 1px solid var(--border);
-        border-radius: 18px 18px 0 0;
-      }
+    /* Çekmece Geçişi (Kapalıyken tıklamayı asla engellemez) */
+    .drawer-panel {
+      transition: transform 0.22s ease;
     }
+    .drawer-closed {
+      transform: translateX(100%);
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 999px; }
   </style>
 </head>
-<body>
-  <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" multiple class="hidden" />
+<body data-theme="dark" class="min-h-screen flex flex-col">
 
-  <!-- ======================== ANA MENÜ ======================== -->
-  <div id="library-view">
-    <header class="lib-header">
-      <div class="lib-header-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+  <!-- GİZLİ ÇOKLU PDF SEÇİCİ -->
+  <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" multiple class="hidden" />
+
+  <!-- ========================================================= -->
+  <!-- EKRAN 1: ANA MENÜ / KİTAPLIĞIM                            -->
+  <!-- ========================================================= -->
+  <div id="view-home" class="min-h-screen w-full flex flex-col">
+    <header class="sticky top-0 z-20 h-14 surface border-b">
+      <div class="w-full h-full max-w-5xl mx-auto px-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style="background-color: var(--accent-solid);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
             </svg>
-          </span>
-          <span>Kitaplığım</span>
+          </div>
+          <h1 class="text-base font-bold tracking-tight truncate">Kitaplığım</h1>
         </div>
-        <div class="lib-actions">
-          <button id="lib-theme-btn" class="icon-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="homeThemeBtn" type="button" title="Temayı Değiştir" aria-label="Temayı Değiştir" class="icon-btn elevated border text-muted hover:text-current">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
             </svg>
           </button>
-          <button id="lib-add-btn" class="primary-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14"></path>
+
+          <button id="homeAddBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5 flex-shrink-0 transition hover:opacity-95" style="background-color: var(--accent-solid);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
-            <span>Yeni Kitap Ekle</span>
+            <span>Kitap Ekle</span>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="lib-main">
-      <div id="lib-stats" class="lib-stats hidden"></div>
-      <div id="lib-content"></div>
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+      <!-- Boş Durum Kartı (İlk açılışta asla boş kalmaz) -->
+      <section id="emptyState" class="max-w-lg mx-auto mt-6 sm:mt-10 surface border-2 border-dashed rounded-3xl p-7 sm:p-10 text-center space-y-5">
+        <div class="w-14 h-14 rounded-2xl elevated border mx-auto flex items-center justify-center" style="color: var(--accent);">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-base sm:text-lg font-semibold">Kitaplığın henüz boş</h2>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            PDF kitaplarını bu ekrana sürükleyip bırakabilir, cihazından yükleyebilir veya örnek romanla hemen deneyebilirsin.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button id="emptyUploadBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white transition hover:opacity-95" style="background-color: var(--accent-solid);">
+            + PDF Yükle
+          </button>
+          <button id="emptySampleBtn" type="button" class="px-5 py-2.5 rounded-xl elevated border text-xs sm:text-sm font-medium hover:opacity-90">
+            Örnek Kitapla Dene
+          </button>
+        </div>
+      </section>
+
+      <!-- Kitaplık Dolu İçerik -->
+      <section id="booksSection" class="hidden space-y-6">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-semibold tracking-tight">Okumaya Devam Et</h2>
+          <span id="librarySummaryText" class="text-xs text-muted">0 kitap · 0 not</span>
+        </div>
+
+        <!-- Öne Çıkan Kart (En son açılan kitap) -->
+        <div id="continueReadingCard"></div>
+
+        <!-- Diğer Kitaplar (Yalnızca 2+ kitap varsa görünür; üstteki tekrar etmez) -->
+        <div id="otherBooksWrap" class="hidden space-y-3 pt-1">
+          <h3 class="text-sm font-semibold tracking-tight text-muted">Diğer Kitaplar</h3>
+          <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </section>
     </main>
+
+    <!-- Sürükle-Bırak Göstergesi -->
+    <div id="dragOverlay" class="hidden fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-6 pointer-events-none">
+      <div class="surface border-2 border-dashed rounded-2xl px-8 py-10 text-center max-w-sm w-full" style="border-color: var(--accent);">
+        <p class="text-base font-semibold mb-1">PDF Dosyasını Bırak</p>
+        <p class="text-xs text-muted">Kitaplığına kalıcı olarak eklenecek.</p>
+      </div>
+    </div>
   </div>
 
-  <!-- ======================== OKUYUCU EKRANI ======================== -->
-  <div id="reader-view" class="hidden">
-    <header class="reader-topbar">
-      <div class="reader-left">
-        <button id="back-to-lib-btn" class="icon-btn" title="Ana Menü" aria-label="Ana Menü">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </button>
-        <div id="reader-title" class="reader-title">Kitap</div>
-      </div>
-      <div class="reader-right">
-        <button id="bookmark-btn" class="icon-btn" title="Yer İmi Ekle / Kaldır" aria-label="Yer İmi">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-          </svg>
-        </button>
-        <button id="mode-btn" class="icon-btn" title="Görünüm Modu (Akışkan / Orijinal)" aria-label="Görünüm Modu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 6h16M4 12h16M4 18h10"></path>
-          </svg>
-        </button>
-        <button id="panel-btn" class="icon-btn" title="Notlar, Yer İmleri ve Arama" aria-label="Panel">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-        </button>
-        <button id="settings-btn" class="icon-btn" title="Ayarlar" aria-label="Ayarlar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
+  <!-- ========================================================= -->
+  <!-- EKRAN 2: OKUYUCU                                          -->
+  <!-- ========================================================= -->
+  <div id="view-reader" class="hidden min-h-screen w-full flex-col">
+    <!-- Üst Çubuk (Sabit 52px, %100 Opak) -->
+    <header id="readerTopBar" class="fixed top-0 left-0 right-0 z-30 h-[52px] surface border-b transition-transform duration-200">
+      <div class="w-full h-full max-w-5xl mx-auto px-2 sm:px-4 flex items-center justify-between gap-2">
+        <!-- Sol: Kompakt 38x38 Logo Butonu + Kitap Adı -->
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <button id="backToHomeBtn" type="button" title="Ana Menü" aria-label="Ana Menü" class="icon-btn elevated border hover:opacity-90" style="color: var(--accent);">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </button>
+          <span id="readerTitle" class="text-xs sm:text-sm font-semibold truncate min-w-0 flex-1 block"></span>
+        </div>
+
+        <!-- Sağ: Yalnızca 4 Sade İkon -->
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <!-- 1) Yer İmi -->
+          <button id="bookmarkBtn" type="button" title="Yer İmi Ekle / Kaldır" aria-label="Yer İmi" class="icon-btn">
+            <svg id="bookmarkIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+          </button>
+
+          <!-- 2) Görünüm Modu -->
+          <button id="toggleModeBtn" type="button" title="Görünüm Modu (Akışkan / Orijinal)" aria-label="Görünüm Modu" class="icon-btn">
+            <svg id="iconFluid" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h10.5m-10.5 5.25h16.5" />
+            </svg>
+            <svg id="iconOriginal" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+          </button>
+
+          <!-- 3) Panel (Notlar / Yer İmleri / Arama) -->
+          <button id="openPanelBtn" type="button" title="Notlar, Yer İmleri ve Arama" aria-label="Kitap Paneli" class="relative icon-btn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+            </svg>
+            <span id="notesBadge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center" style="background-color: var(--accent-solid);">0</span>
+          </button>
+
+          <!-- 4) Ayarlar -->
+          <button id="openSettingsBtn" type="button" title="Okuma Ayarları" aria-label="Okuma Ayarları" class="icon-btn">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main id="reader-stage" class="reader-stage">
-      <div id="reflow-container" class="reflow-container"></div>
-      <div id="canvas-container" class="canvas-container hidden">
-        <canvas id="pdf-canvas"></canvas>
+    <!-- Okuma Alanı (110px alt boşluk) -->
+    <main id="readerContentArea" class="flex-1 w-full pt-20 pb-[110px] px-4 sm:px-6 flex flex-col items-center">
+      <!-- Yükleniyor -->
+      <div id="loadingBox" class="hidden py-16 text-center">
+        <div class="w-7 h-7 border-2 rounded-full animate-spin mx-auto mb-3" style="border-color: var(--accent); border-top-color: transparent;"></div>
+        <p class="text-xs text-muted">Sayfa hazırlanıyor...</p>
+      </div>
+
+      <!-- Akışkan E-Kitap Modu -->
+      <article id="fluidWrap" class="w-full mx-auto">
+        <div class="flex items-center justify-between text-xs text-muted pb-2.5 mb-5 border-b" style="border-color: var(--border-subtle);">
+          <span id="fluidPageLabel">Sayfa 1</span>
+          <span class="hidden sm:inline">Vurgulamak için metin seç</span>
+        </div>
+        <div id="fluidText" class="reader-text font-serif-reader"></div>
+      </article>
+
+      <!-- Orijinal Sayfa (Canvas) Modu -->
+      <div id="originalWrap" class="hidden w-full flex-col items-center">
+        <div class="surface border rounded-xl px-3 py-1.5 mb-4 flex items-center gap-2 text-xs">
+          <button id="zoomOutBtn" type="button" class="px-2 py-0.5 rounded-lg hover:bg-black/10 font-bold">−</button>
+          <span id="zoomVal" class="min-w-[44px] text-center font-medium">100%</span>
+          <button id="zoomInBtn" type="button" class="px-2 py-0.5 rounded-lg hover:bg-black/10 font-bold">+</button>
+        </div>
+        <div class="w-full overflow-x-auto flex justify-center">
+          <canvas id="pdfCanvas" class="rounded-lg max-w-none"></canvas>
+        </div>
       </div>
     </main>
 
-    <!-- Tek Yüzen Alt Kapsül Menü (%100 Opak) -->
-    <nav id="floating-nav" aria-label="Sayfa Gezinme">
-      <button id="prev-page-btn" class="nav-arrow" title="Önceki Sayfa" aria-label="Önceki Sayfa">‹</button>
-      <input id="page-slider" class="page-slider" type="range" min="1" max="1" value="1" aria-label="Sayfa Seç" />
-      <span id="nav-status" class="nav-status">1/1 · %100</span>
-      <button id="next-page-btn" class="nav-arrow" title="Sonraki Sayfa" aria-label="Sonraki Sayfa">›</button>
+    <!-- TEK YÜZEN ALT KAPSÜL MENÜ (%100 Opak) -->
+    <nav id="floating-nav" aria-label="Sayfa Gezinme" class="px-2 flex items-center gap-2">
+      <button id="prevPageBtn" type="button" title="Önceki Sayfa" aria-label="Önceki Sayfa" class="w-8 h-8 rounded-full flex items-center justify-center text-base font-semibold hover:bg-black/10 disabled:opacity-30 flex-shrink-0">
+        ‹
+      </button>
+
+      <input id="pageSlider" type="range" min="1" max="1" value="1" aria-label="Sayfa Kaydırıcısı" class="slim-slider flex-1 min-w-0" />
+
+      <span id="pageIndicator" class="text-[11px] font-medium text-muted whitespace-nowrap px-1 flex-shrink-0">1 / 1 · %0</span>
+
+      <button id="nextPageBtn" type="button" title="Sonraki Sayfa" aria-label="Sonraki Sayfa" class="w-8 h-8 rounded-full flex items-center justify-center text-base font-semibold hover:bg-black/10 disabled:opacity-30 flex-shrink-0">
+        ›
+      </button>
     </nav>
   </div>
 
-  <!-- Metin Seçimi İşaretleme Çubuğu -->
-  <div id="selection-bar" class="hidden">
-    <button class="hl-dot" data-color="yellow" title="Sarı İşaretle"></button>
-    <button class="hl-dot" data-color="coral" title="Mercan İşaretle"></button>
-    <button class="hl-dot" data-color="purple" title="Mor İşaretle"></button>
-  </div>
+  <!-- ========================================================= -->
+  <!-- ORTAK ÇEKMECELER, ARKA PLAN VE MODALLAR                   -->
+  <!-- ========================================================= -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/50"></div>
 
-  <!-- Arka Plan Karartma -->
-  <div id="drawer-backdrop" class="hidden"></div>
-
-  <!-- Sağ Panel: Notlar | Yer İmleri | Arama -->
-  <aside id="tools-drawer" class="drawer hidden" aria-label="Araç Paneli">
-    <div class="drawer-header">
-      <h3>Kitap Araçları</h3>
-      <button id="close-tools-btn" class="icon-btn" aria-label="Kapat">✕</button>
+  <!-- SAĞ PANEL: NOTLAR | YER İMLERİ | ARAMA (%100 Opak) -->
+  <aside id="panelDrawer" class="drawer-panel drawer-closed fixed top-0 right-0 bottom-0 z-50 w-[88vw] max-w-sm surface border-l flex flex-col">
+    <div class="h-14 px-4 border-b flex items-center justify-between flex-shrink-0" style="border-color: var(--border-subtle);">
+      <span class="text-sm font-semibold">Kitap Paneli</span>
+      <div class="flex items-center gap-1">
+        <button id="addPageNoteBtn" type="button" class="px-2.5 py-1.5 rounded-lg elevated border text-xs font-medium">+ Not</button>
+        <button data-close-drawers type="button" aria-label="Kapat" class="icon-btn text-muted">✕</button>
+      </div>
     </div>
-    <div class="drawer-tabs">
-      <button class="drawer-tab active" data-tab="notes">Notlar</button>
-      <button class="drawer-tab" data-tab="bookmarks">Yer İmleri</button>
-      <button class="drawer-tab" data-tab="search">Arama</button>
+
+    <!-- 3 Sekme -->
+    <div class="grid grid-cols-3 p-1.5 gap-1 border-b flex-shrink-0" style="border-color: var(--border-subtle);">
+      <button data-drawer-tab="notes" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition">Notlar</button>
+      <button data-drawer-tab="bookmarks" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition">Yer İmleri</button>
+      <button data-drawer-tab="search" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition">Arama</button>
     </div>
-    <div class="drawer-body">
-      <div id="tab-notes">
-        <div class="note-compose">
-          <textarea id="page-note-input" class="text-area" placeholder="Bu sayfa için kısa not ekle..."></textarea>
-          <button id="add-page-note-btn" class="primary-btn" style="justify-content:center;">Sayfa Notu Ekle</button>
-        </div>
-        <div id="notes-list"></div>
-        <div class="export-row">
-          <button id="export-md-btn" class="secondary-btn" style="flex:1;justify-content:center;">.md İndir</button>
-          <button id="export-txt-btn" class="secondary-btn" style="flex:1;justify-content:center;">.txt İndir</button>
-        </div>
-      </div>
 
-      <div id="tab-bookmarks" class="hidden">
-        <div id="bookmarks-list"></div>
+    <!-- Sekme 1: Notlar -->
+    <div id="tabPanelNotes" class="flex-1 flex flex-col min-h-0">
+      <div id="notesList" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      <div class="p-3 border-t flex items-center gap-2 flex-shrink-0" style="border-color: var(--border-subtle);">
+        <button id="exportMdBtn" type="button" class="flex-1 py-2 rounded-xl elevated border text-xs font-medium">.MD İndir</button>
+        <button id="exportTxtBtn" type="button" class="flex-1 py-2 rounded-xl elevated border text-xs font-medium">.TXT İndir</button>
       </div>
+    </div>
 
-      <div id="tab-search" class="hidden">
-        <div style="display:flex;gap:8px;margin-bottom:14px;">
-          <input id="search-input" class="text-input" type="search" placeholder="Kitapta kelime ara..." />
-          <button id="search-run-btn" class="primary-btn">Ara</button>
+    <!-- Sekme 2: Yer İmleri -->
+    <div id="tabPanelBookmarks" class="hidden flex-1 overflow-y-auto p-3">
+      <div id="bookmarksList" class="space-y-2"></div>
+    </div>
+
+    <!-- Sekme 3: Arama -->
+    <div id="tabPanelSearch" class="hidden flex-1 flex flex-col min-h-0">
+      <div class="p-3 border-b space-y-2 flex-shrink-0" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-1.5">
+          <input id="searchInput" type="text" placeholder="Kitap içinde kelime ara..." class="flex-1 min-w-0 px-3 py-2 rounded-xl elevated border text-xs focus:outline-none" />
+          <button id="searchClearBtn" type="button" title="Temizle" class="hidden px-2.5 py-2 rounded-xl elevated border text-xs text-muted hover:text-current">✕</button>
         </div>
-        <div id="search-results"></div>
+        <p id="searchStatus" class="text-[11px] text-muted">Aramak için en az 2 karakter yaz.</p>
       </div>
+      <div id="searchResults" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
     </div>
   </aside>
 
-  <!-- Ayarlar Çekmecesi -->
-  <aside id="settings-drawer" class="drawer hidden" aria-label="Ayarlar">
-    <div class="drawer-header">
-      <h3>Görünüm Ayarları</h3>
-      <button id="close-settings-btn" class="icon-btn" aria-label="Kapat">✕</button>
+  <!-- AYARLAR ÇEKMECESİ (%100 Opak) -->
+  <aside id="settingsDrawer" class="drawer-panel drawer-closed fixed top-0 right-0 bottom-0 z-50 w-[86vw] max-w-xs surface border-l flex flex-col">
+    <div class="h-14 px-4 border-b flex items-center justify-between flex-shrink-0" style="border-color: var(--border-subtle);">
+      <span class="text-sm font-semibold">Okuma Ayarları</span>
+      <button data-close-drawers type="button" aria-label="Kapat" class="icon-btn text-muted">✕</button>
     </div>
-    <div class="drawer-body">
-      <div class="setting-group">
-        <div class="setting-label">
-          <span>Metin Genişliği</span>
-          <span id="val-width" class="setting-val">%100</span>
-        </div>
-        <input id="range-width" class="full-range" type="range" min="60" max="100" step="2" value="100" />
-      </div>
 
-      <div class="setting-group">
-        <div class="setting-label">
-          <span>Punto</span>
-          <span id="val-size" class="setting-val">19px</span>
-        </div>
-        <input id="range-size" class="full-range" type="range" min="14" max="28" step="1" value="19" />
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label">
-          <span>Satır Aralığı</span>
-          <span id="val-lh" class="setting-val">1.78</span>
-        </div>
-        <input id="range-lh" class="full-range" type="range" min="1.35" max="2.2" step="0.05" value="1.78" />
-      </div>
-
-      <div class="setting-group">
-        <div class="setting-label"><span>Tema</span></div>
-        <div class="theme-grid">
-          <button class="theme-chip" data-theme-pick="soft-dark">
-            <span class="theme-swatch" style="background:#181a1f;"></span> Yumuşak Koyu
+    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+      <!-- Temalar -->
+      <div>
+        <p class="text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Tema</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-theme-opt="dark" type="button" class="theme-opt flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium">
+            <span class="w-3.5 h-3.5 rounded-full border border-white/20 flex-shrink-0" style="background:#181a20;"></span>
+            <span class="truncate">Yumuşak Koyu</span>
           </button>
-          <button class="theme-chip" data-theme-pick="midnight">
-            <span class="theme-swatch" style="background:#101624;"></span> Gece Mavisi
+          <button data-theme-opt="navy" type="button" class="theme-opt flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium">
+            <span class="w-3.5 h-3.5 rounded-full border border-white/20 flex-shrink-0" style="background:#111827;"></span>
+            <span class="truncate">Gece Mavisi</span>
           </button>
-          <button class="theme-chip" data-theme-pick="warm-cream">
-            <span class="theme-swatch" style="background:#f4eee1;"></span> Sıcak Krem
+          <button data-theme-opt="sepia" type="button" class="theme-opt flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium">
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15 flex-shrink-0" style="background:#f4efe6;"></span>
+            <span class="truncate">Sıcak Krem</span>
           </button>
-          <button class="theme-chip" data-theme-pick="clean-light">
-            <span class="theme-swatch" style="background:#f7f8fa;"></span> Sade Açık
+          <button data-theme-opt="light" type="button" class="theme-opt flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium">
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15 flex-shrink-0" style="background:#ffffff;"></span>
+            <span class="truncate">Sade Açık</span>
           </button>
         </div>
       </div>
 
-      <div class="setting-group">
-        <div class="setting-label"><span>Yazı Tipi</span></div>
-        <div class="font-row">
-          <button class="pill-choice" data-font-pick="serif">Serif (Kitap)</button>
-          <button class="pill-choice" data-font-pick="sans">Sans (Modern)</button>
+      <!-- Yazı Tipi -->
+      <div>
+        <p class="text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Yazı Tipi</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-font-opt="serif" type="button" class="font-opt py-2 rounded-xl elevated border text-xs font-medium font-serif-reader">Serif (Kitap)</button>
+          <button data-font-opt="sans" type="button" class="font-opt py-2 rounded-xl elevated border text-xs font-medium font-sans-reader">Sans (Modern)</button>
         </div>
       </div>
 
-      <div class="setting-group">
-        <label class="toggle-row">
-          <span>Orijinal Mod Koyu Filtre</span>
-          <input id="toggle-canvas-dark" type="checkbox" checked />
+      <!-- Yazı Boyutu Kaydırıcısı -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-[11px] font-semibold text-muted uppercase tracking-wider">Yazı Boyutu</p>
+          <span id="fontSizeVal" class="text-xs font-semibold">19px</span>
+        </div>
+        <input id="fontSizeSlider" type="range" min="14" max="28" step="1" value="19" class="slim-slider w-full" />
+      </div>
+
+      <!-- Satır Aralığı Kaydırıcısı -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-[11px] font-semibold text-muted uppercase tracking-wider">Satır Aralığı</p>
+          <span id="lineHeightVal" class="text-xs font-semibold">1.8</span>
+        </div>
+        <input id="lineHeightSlider" type="range" min="1.4" max="2.3" step="0.1" value="1.8" class="slim-slider w-full" />
+      </div>
+
+      <!-- Metin Genişliği Kaydırıcısı -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-[11px] font-semibold text-muted uppercase tracking-wider">Metin Genişliği</p>
+          <span id="textWidthVal" class="text-xs font-semibold">720px</span>
+        </div>
+        <input id="textWidthSlider" type="range" min="540" max="900" step="20" value="720" class="slim-slider w-full" />
+      </div>
+
+      <!-- Orijinal Sayfa Koyu Tema Filtresi -->
+      <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+          <span>Koyu Tema Filtresi (Orijinal)</span>
+          <input id="canvasFilterToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
         </label>
       </div>
     </div>
   </aside>
 
-  <!-- Silme Onay Penceresi -->
-  <div id="confirm-modal" class="hidden">
-    <div class="modal-box">
-      <h3>Kitabı Sil</h3>
-      <p id="confirm-text">Bu kitabı kitaplıktan kaldırmak istediğine emin misin?</p>
-      <div class="modal-actions">
-        <button id="confirm-cancel-btn" class="secondary-btn">Vazgeç</button>
-        <button id="confirm-ok-btn" class="danger-btn">Sil</button>
+  <!-- METİN SEÇİMİ MİNİ ARAÇ ÇUBUĞU -->
+  <div id="selectionBar" class="hidden fixed z-[60] surface border rounded-xl px-2 py-1.5 flex items-center gap-1.5 shadow-xl">
+    <button data-hl="yellow" type="button" title="Sarı" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-black/10">
+      <span class="w-4 h-4 rounded-full bg-yellow-400"></span>
+    </button>
+    <button data-hl="coral" type="button" title="Mercan" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-black/10">
+      <span class="w-4 h-4 rounded-full bg-rose-400"></span>
+    </button>
+    <button data-hl="purple" type="button" title="Mor" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-black/10">
+      <span class="w-4 h-4 rounded-full bg-purple-400"></span>
+    </button>
+    <div class="w-px h-4" style="background-color: var(--border-subtle);"></div>
+    <button id="hlNoteBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-medium hover:bg-black/10">Not Ekle</button>
+  </div>
+
+  <!-- KİTAP SİLME ONAY MODALI -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4">
+    <div class="surface border rounded-2xl w-full max-w-xs p-5 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-sm font-semibold">Kitabı Sil</h3>
+        <p id="deleteModalText" class="text-xs text-muted leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl elevated border text-xs font-medium">Vazgeç</button>
+        <button id="confirmDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500">Sil</button>
       </div>
     </div>
   </div>
 
-  <div id="drop-overlay" class="hidden">PDF dosyasını buraya bırak</div>
-  <div id="toast" class="hidden"></div>
+  <!-- NOT EKLE / DÜZENLE MODALI -->
+  <div id="noteModal" class="hidden fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4">
+    <div class="surface border rounded-2xl w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span id="noteModalTitle" class="text-sm font-semibold">Not</span>
+        <button id="closeNoteModalBtn" type="button" class="text-muted p-1">✕</button>
+      </div>
+      <div id="noteModalQuote" class="hidden p-2.5 rounded-xl elevated text-xs italic border-l-2" style="border-left-color: var(--accent);"></div>
+      <div id="noteModalColors" class="hidden flex items-center gap-2 text-xs">
+        <span class="text-muted">Renk:</span>
+        <button type="button" data-mcolor="yellow" class="mcolor-btn px-2.5 py-1 rounded-lg border">Sarı</button>
+        <button type="button" data-mcolor="coral" class="mcolor-btn px-2.5 py-1 rounded-lg border">Mercan</button>
+        <button type="button" data-mcolor="purple" class="mcolor-btn px-2.5 py-1 rounded-lg border">Mor</button>
+      </div>
+      <textarea id="noteInput" rows="4" placeholder="Notunu yaz..." class="w-full p-3 rounded-xl elevated border text-sm resize-none focus:outline-none"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button id="deleteNoteBtn" type="button" class="hidden mr-auto px-3 py-2 rounded-xl text-xs font-medium text-rose-400">Sil</button>
+        <button id="cancelNoteBtn" type="button" class="px-4 py-2 rounded-xl elevated border text-xs font-medium">Vazgeç</button>
+        <button id="saveNoteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--accent-solid);">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİMİ -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-xl elevated border text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
   <script>
-    (function () {
-      'use strict';
-
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================
+      // 1) PDF.js SAVUNMACI AYARI
+      // =========================================================
       try {
         if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
           window.pdfjsLib.GlobalWorkerOptions.workerSrc =
             'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('PDF.js worker ayarlanamadı:', e);
+      }
 
-      const DB_NAME = 'SadePdfOkuyucuDB';
-      const DB_VERSION = 1;
-      const STORE_BOOKS = 'books';
-      const SETTINGS_KEY = 'sade_pdf_settings_v5';
-      const THEMES = ['soft-dark', 'midnight', 'warm-cream', 'clean-light'];
-      const COVER_PALETTES = [
-        ['#2c3e6b', '#1b2645'],
-        ['#3c2d5c', '#241a3b'],
-        ['#254b4a', '#153030'],
-        ['#5c333b', '#381d23'],
-        ['#4a3f2d', '#2b2419'],
-        ['#2e4057', '#1b2736']
+      // =========================================================
+      // 2) 6 SAYFALIK ZENGİN TÜRKÇE ÖRNEK ROMAN
+      // =========================================================
+      const SAMPLE_BOOK_PAGES = [
+        [
+          'BÖLÜM 1: YAĞMURDAN ÖNCE',
+          'Kasım ayının son gecesinde yağmur şehrin taş sokaklarını ağır ağır yıkıyordu. Sokak lambalarının sarı ışığı ıslak kaldırımlarda kırılıyor, her köşe başında gölgeleri olduğundan daha uzun gösteriyordu.',
+          'Atölyenin kepengini indirdiğinde saat dokuzu geçmişti. Elleri hâlâ motor yağı kokuyordu; lavaboda sıcak suyla yıkadı ama tırnak kenarlarındaki koyu izler gitmedi. Ceketini askıdan alıp kapıya yöneldi.',
+          'Dışarı adım attığında sokağın karşısında park etmiş siyah aracı fark etti. Farları kapalıydı ama motorun rölantideki boğuk sesi yağmurun uğultusunun arasından seçilebiliyordu.'
+        ],
+        [
+          'BÖLÜM 2: KÖŞEDEKİ BAKKAL',
+          'Köşedeki bakkalın camından içeri sıcak bir ışık vuruyordu. Kapıyı açtığında üstteki pirinç çıngırak cılız bir ses çıkardı. Tezgâhın arkasındaki adam başını kaldırmadan kasadaki bozuk paraları sayıyordu.',
+          'Raflardan bir somun ekmek ve tuz alıp tezgâha yürüdü. Parayı uzattığında kasiyerin parmakları havada duraksadı. Adam gözlerini kaçırıp tezgâhın sac köşesini işaret etti: "Şuraya bırakabilirsin."',
+          'Hiçbir şey söylemedi. Bir saniye bekledi, ardından parayı soğuk metale bırakıp poşeti aldı. Kapıdan çıkarken arkasından kimsenin iyi akşamlar demediğini duydu.'
+        ],
+        [
+          'BÖLÜM 3: KIRK SEKİZ SAAT',
+          'Ertesi sabah telefonun keskin sesiyle uyandı. Ekranda tanımadığı bir numara vardı. Açtığında hattın diğer ucunda birkaç saniye yalnızca derin bir nefes sesi duyuldu.',
+          '"Sana kırk sekiz saat," dedi soğuk, aceleci olmayan bir ses. "Babanın bıraktığı dosyayı getirirsen kimsenin burnu kanamaz. Aksi hâlde bu şehirde saklanacak tek bir sokağın kalmaz."',
+          'Hat kapandığında odanın içindeki sessizlik bir anda ağırlaştı. Pencereye yürüyüp perdeyi araladı. Sokağın karşısındaki siyah araç artık orada değildi; ama kaldırımda taze lastik izleri hâlâ duruyordu.'
+        ],
+        [
+          'BÖLÜM 4: LİMAN YOLU',
+          'Masanın üzerindeki eski anahtar destesini eline aldı. Babasının yıllar önce kilitlediği depo artık şehrin diğer ucunda, liman yolunun arkasındaydı. Paslı asma kilidin anahtarını parmaklarının arasında çevirdi.',
+          'Rüzgâr denizden tuzlu ve keskin esiyordu. Depoya yaklaştığında bekçi kulübesinin ışığının sönük olduğunu gördü. Kilidi çevirdiğinde demir kapı ağır bir gıcırtıyla içeri doğru aralandı.',
+          'İçerideki toz kokusu boğazını yaktı. El fenerini yaktığında rafların arasında yalnızca tek bir metal kutu duruyordu.'
+        ],
+        [
+          'BÖLÜM 5: EKSİK SAYFA',
+          'Metal kutunun kapağını açtığında içinden sararmış bir zarf ve küçük bir defter çıktı. Defterin ilk sayfaları düzenli el yazısıyla tutulmuş tarihler ve liman kayıtlarıyla doluydu.',
+          'Ancak son üç sayfa düzgünce yırtılmıştı. Yırtık kenarlara baktığında bunun yıllar önce değil, çok yakın bir zamanda yapıldığını anladı. Biri ondan önce buraya girmişti.',
+          'Tam o sırada deponun arka kapısından tok bir ayak sesi geldi. El fenerini anında kapattı ve nefesini tuttu.'
+        ],
+        [
+          'BÖLÜM 6: KARANLIKTA SES',
+          'Karanlıkta birkaç saniye boyunca yalnızca dışarıdan gelen yağmurun sesi duyuldu. Ardından bir el fenerinin beyaz ışığı paslı rafların üzerinde gezindi.',
+          '"Kaçacak yerin yok," dedi tanıdık bir ses. "O defteri bana ver, ikimiz de bu işten sağ çıkalım."',
+          'Ceketinin cebindeki deftere sıkıca sarıldı ve yan kapıya doğru ilk adımını attı. Bu gece gerçeği öğrenmeden geri dönmeyecekti.'
+        ]
       ];
 
-      const DEFAULT_SETTINGS = {
-        theme: 'soft-dark',
-        font: 'serif',
-        size: 19,
-        lh: 1.78,
-        widthPct: 100,
-        canvasDarkFilter: true
-      };
+      // =========================================================
+      // 3) GÜVENLİ DEPOLAMA (IndexedDB + localStorage + Bellek Yedeği)
+      // =========================================================
+      const memoryKV = {};
+      const memoryBooks = new Map();
 
-      const state = {
-        db: null,
-        books: [],
-        settings: loadSettings(),
-        currentBook: null,
-        pdfDoc: null,
-        pageTextCache: {},
-        mode: 'reflow',
-        focusMode: false,
-        pendingDeleteId: null,
-        pendingSelectionText: '',
-        activeSearchTerm: '',
-        renderTask: null,
-        touchStartX: 0,
-        touchStartY: 0
-      };
-
-      const el = {
-        fileInput: document.getElementById('pdf-file-input'),
-        libraryView: document.getElementById('library-view'),
-        readerView: document.getElementById('reader-view'),
-        libThemeBtn: document.getElementById('lib-theme-btn'),
-        libAddBtn: document.getElementById('lib-add-btn'),
-        libStats: document.getElementById('lib-stats'),
-        libContent: document.getElementById('lib-content'),
-        backToLibBtn: document.getElementById('back-to-lib-btn'),
-        readerTitle: document.getElementById('reader-title'),
-        bookmarkBtn: document.getElementById('bookmark-btn'),
-        modeBtn: document.getElementById('mode-btn'),
-        panelBtn: document.getElementById('panel-btn'),
-        settingsBtn: document.getElementById('settings-btn'),
-        readerStage: document.getElementById('reader-stage'),
-        reflowContainer: document.getElementById('reflow-container'),
-        canvasContainer: document.getElementById('canvas-container'),
-        pdfCanvas: document.getElementById('pdf-canvas'),
-        prevPageBtn: document.getElementById('prev-page-btn'),
-        nextPageBtn: document.getElementById('next-page-btn'),
-        pageSlider: document.getElementById('page-slider'),
-        navStatus: document.getElementById('nav-status'),
-        selectionBar: document.getElementById('selection-bar'),
-        drawerBackdrop: document.getElementById('drawer-backdrop'),
-        toolsDrawer: document.getElementById('tools-drawer'),
-        settingsDrawer: document.getElementById('settings-drawer'),
-        closeToolsBtn: document.getElementById('close-tools-btn'),
-        closeSettingsBtn: document.getElementById('close-settings-btn'),
-        pageNoteInput: document.getElementById('page-note-input'),
-        addPageNoteBtn: document.getElementById('add-page-note-btn'),
-        notesList: document.getElementById('notes-list'),
-        bookmarksList: document.getElementById('bookmarks-list'),
-        searchInput: document.getElementById('search-input'),
-        searchRunBtn: document.getElementById('search-run-btn'),
-        searchResults: document.getElementById('search-results'),
-        exportMdBtn: document.getElementById('export-md-btn'),
-        exportTxtBtn: document.getElementById('export-txt-btn'),
-        rangeSize: document.getElementById('range-size'),
-        rangeLh: document.getElementById('range-lh'),
-        rangeWidth: document.getElementById('range-width'),
-        valSize: document.getElementById('val-size'),
-        valLh: document.getElementById('val-lh'),
-        valWidth: document.getElementById('val-width'),
-        toggleCanvasDark: document.getElementById('toggle-canvas-dark'),
-        confirmModal: document.getElementById('confirm-modal'),
-        confirmText: document.getElementById('confirm-text'),
-        confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
-        confirmOkBtn: document.getElementById('confirm-ok-btn'),
-        dropOverlay: document.getElementById('drop-overlay'),
-        toast: document.getElementById('toast')
-      };
-
-      function loadSettings() {
+      function safeGetItem(key, fallback = null) {
         try {
-          const raw = localStorage.getItem(SETTINGS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            const merged = Object.assign({}, DEFAULT_SETTINGS, parsed);
-            merged.widthPct = Math.min(100, Math.max(60, Number(merged.widthPct) || 100));
-            return merged;
+          const v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return key in memoryKV ? memoryKV[key] : fallback;
+        }
+      }
+
+      function safeSetItem(key, value) {
+        memoryKV[key] = value;
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+
+      function safeRemoveItem(key) {
+        delete memoryKV[key];
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      const DB_NAME = 'KitapligimPDF_v2';
+      const STORE_NAME = 'books';
+      let dbPromise = null;
+      let useMemoryDB = false;
+
+      function openDB() {
+        if (useMemoryDB) return Promise.resolve(null);
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) {
+              useMemoryDB = true;
+              return resolve(null);
+            }
+            const req = window.indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => { useMemoryDB = true; resolve(null); };
+          } catch (e) {
+            useMemoryDB = true;
+            resolve(null);
           }
-        } catch (e) {}
-        return Object.assign({}, DEFAULT_SETTINGS);
-      }
-
-      function saveSettings() {
-        try {
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
-        } catch (e) {}
-      }
-
-      function applySettings() {
-        const s = state.settings;
-        document.documentElement.setAttribute('data-theme', s.theme);
-        const root = document.documentElement.style;
-        root.setProperty('--reader-font', s.font === 'serif'
-          ? 'Georgia, "Palatino Linotype", "Book Antiqua", serif'
-          : '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif');
-        root.setProperty('--reader-size', s.size + 'px');
-        root.setProperty('--reader-lh', String(s.lh));
-        root.setProperty('--reader-width-pct', s.widthPct + '%');
-
-        el.reflowContainer.style.width = s.widthPct + '%';
-        el.canvasContainer.style.width = s.widthPct + '%';
-
-        el.rangeSize.value = s.size;
-        el.rangeLh.value = s.lh;
-        el.rangeWidth.value = s.widthPct;
-        el.valSize.textContent = s.size + 'px';
-        el.valLh.textContent = Number(s.lh).toFixed(2);
-        el.valWidth.textContent = '%' + s.widthPct;
-        el.toggleCanvasDark.checked = !!s.canvasDarkFilter;
-
-        document.querySelectorAll('[data-theme-pick]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.themePick === s.theme);
         });
-        document.querySelectorAll('[data-font-pick]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.fontPick === s.font);
-        });
-
-        const isDarkTheme = s.theme === 'soft-dark' || s.theme === 'midnight';
-        el.pdfCanvas.classList.toggle('dark-filter', isDarkTheme && !!s.canvasDarkFilter);
+        return dbPromise;
       }
 
-      let toastTimer = null;
+      async function dbGetAllBooks() {
+        const db = await openDB();
+        if (!db) return Array.from(memoryBooks.values());
+        return new Promise((resolve) => {
+          try {
+            const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve(Array.from(memoryBooks.values()));
+          } catch (e) {
+            resolve(Array.from(memoryBooks.values()));
+          }
+        });
+      }
+
+      async function dbGetBook(id) {
+        const db = await openDB();
+        if (!db) return memoryBooks.get(id) || null;
+        return new Promise((resolve) => {
+          try {
+            const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id);
+            req.onsuccess = () => resolve(req.result || memoryBooks.get(id) || null);
+            req.onerror = () => resolve(memoryBooks.get(id) || null);
+          } catch (e) {
+            resolve(memoryBooks.get(id) || null);
+          }
+        });
+      }
+
+      async function dbPutBook(book) {
+        memoryBooks.set(book.id, book);
+        const db = await openDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const req = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(book);
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      async function dbDeleteBook(id) {
+        memoryBooks.delete(id);
+        const db = await openDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const req = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(id);
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      function loadBookNotes(bookId) {
+        try { return JSON.parse(safeGetItem(`kitap_notes_${bookId}`, '[]')); } catch (e) { return []; }
+      }
+      function saveBookNotes(bookId, list) {
+        safeSetItem(`kitap_notes_${bookId}`, JSON.stringify(list));
+      }
+      function deleteBookNotes(bookId) {
+        safeRemoveItem(`kitap_notes_${bookId}`);
+      }
+
+      function loadBookBookmarks(bookId) {
+        try { return JSON.parse(safeGetItem(`kitap_bm_${bookId}`, '[]')); } catch (e) { return []; }
+      }
+      function saveBookBookmarks(bookId, list) {
+        safeSetItem(`kitap_bm_${bookId}`, JSON.stringify(list));
+      }
+      function deleteBookBookmarks(bookId) {
+        safeRemoveItem(`kitap_bm_${bookId}`);
+      }
+
+      // =========================================================
+      // 4) UYGULAMA DURUMU & DOM REFERANSLARI
+      // =========================================================
+      const state = {
+        view: 'home',
+        books: [],
+        activeBook: null,
+        activeNotes: [],
+        activeBookmarks: [],
+        drawerTab: 'notes',
+        pageTextCache: {},
+        tempSearchHighlight: '',
+        pdfDoc: null,
+        mode: 'fluid',
+        zoom: 1.0,
+        theme: 'dark',
+        font: 'serif',
+        fontSize: 19,
+        lineHeight: 1.8,
+        textWidth: 720,
+        canvasFilter: true,
+        pendingQuote: null,
+        pendingDeleteId: null,
+        modalMode: 'pageNote',
+        editingNoteId: null,
+        modalColor: 'yellow'
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const el = {
+        body: document.body,
+        pdfFileInput: $('pdfFileInput'),
+        viewHome: $('view-home'),
+        viewReader: $('view-reader'),
+        emptyState: $('emptyState'),
+        booksSection: $('booksSection'),
+        librarySummaryText: $('librarySummaryText'),
+        continueReadingCard: $('continueReadingCard'),
+        otherBooksWrap: $('otherBooksWrap'),
+        booksGrid: $('booksGrid'),
+        dragOverlay: $('dragOverlay'),
+        readerTitle: $('readerTitle'),
+        readerContentArea: $('readerContentArea'),
+        bookmarkBtn: $('bookmarkBtn'),
+        bookmarkIcon: $('bookmarkIcon'),
+        iconFluid: $('iconFluid'),
+        iconOriginal: $('iconOriginal'),
+        notesBadge: $('notesBadge'),
+        loadingBox: $('loadingBox'),
+        fluidWrap: $('fluidWrap'),
+        fluidPageLabel: $('fluidPageLabel'),
+        fluidText: $('fluidText'),
+        originalWrap: $('originalWrap'),
+        pdfCanvas: $('pdfCanvas'),
+        zoomVal: $('zoomVal'),
+        prevPageBtn: $('prevPageBtn'),
+        nextPageBtn: $('nextPageBtn'),
+        pageSlider: $('pageSlider'),
+        pageIndicator: $('pageIndicator'),
+        drawerBackdrop: $('drawerBackdrop'),
+        panelDrawer: $('panelDrawer'),
+        settingsDrawer: $('settingsDrawer'),
+        addPageNoteBtn: $('addPageNoteBtn'),
+        tabPanelNotes: $('tabPanelNotes'),
+        tabPanelBookmarks: $('tabPanelBookmarks'),
+        tabPanelSearch: $('tabPanelSearch'),
+        notesList: $('notesList'),
+        bookmarksList: $('bookmarksList'),
+        searchInput: $('searchInput'),
+        searchClearBtn: $('searchClearBtn'),
+        searchStatus: $('searchStatus'),
+        searchResults: $('searchResults'),
+        fontSizeSlider: $('fontSizeSlider'),
+        fontSizeVal: $('fontSizeVal'),
+        lineHeightSlider: $('lineHeightSlider'),
+        lineHeightVal: $('lineHeightVal'),
+        textWidthSlider: $('textWidthSlider'),
+        textWidthVal: $('textWidthVal'),
+        canvasFilterToggle: $('canvasFilterToggle'),
+        selectionBar: $('selectionBar'),
+        deleteModal: $('deleteModal'),
+        deleteModalText: $('deleteModalText'),
+        noteModal: $('noteModal'),
+        noteModalTitle: $('noteModalTitle'),
+        noteModalQuote: $('noteModalQuote'),
+        noteModalColors: $('noteModalColors'),
+        noteInput: $('noteInput'),
+        deleteNoteBtn: $('deleteNoteBtn'),
+        toast: $('toast')
+      };
+
+      // =========================================================
+      // 5) YARDIMCI FONKSİYONLAR
+      // =========================================================
       function showToast(msg) {
         el.toast.textContent = msg;
-        el.toast.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2200);
+        el.toast.classList.remove('opacity-0');
+        el.toast.classList.add('opacity-100');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          el.toast.classList.remove('opacity-100');
+          el.toast.classList.add('opacity-0');
+        }, 2200);
       }
 
       function escapeHtml(str) {
-        return String(str || '')
+        return String(str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
 
-      function hashString(str) {
-        let h = 0;
+      function calcPercent(cur, total) {
+        if (!total || total <= 0) return 0;
+        return Math.min(100, Math.round((cur / total) * 100));
+      }
+
+      const COVER_PALETTES = [
+        { bg: '#1e293b', spine: '#334155', accent: '#60a5fa' },
+        { bg: '#241b35', spine: '#382a54', accent: '#a78bfa' },
+        { bg: '#1b2838', spine: '#2a3f57', accent: '#38bdf8' },
+        { bg: '#1f2933', spine: '#323f4b', accent: '#818cf8' },
+        { bg: '#262130', spine: '#3b334a', accent: '#c084fc' }
+      ];
+
+      function getBookPalette(title) {
+        let hash = 0;
+        const str = String(title || '');
         for (let i = 0; i < str.length; i++) {
-          h = ((h << 5) - h) + str.charCodeAt(i);
-          h |= 0;
+          hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
         }
-        return Math.abs(h);
+        return COVER_PALETTES[hash % COVER_PALETTES.length];
       }
 
-      function getCoverStyle(title) {
-        const pal = COVER_PALETTES[hashString(title) % COVER_PALETTES.length];
-        return `background: linear-gradient(145deg, ${pal[0]}, ${pal[1]});`;
+      // Tercihler
+      const PREFS_KEY = 'kitapligim_prefs_v2';
+      function savePrefs() {
+        safeSetItem(PREFS_KEY, JSON.stringify({
+          theme: state.theme,
+          font: state.font,
+          fontSize: state.fontSize,
+          lineHeight: state.lineHeight,
+          textWidth: state.textWidth,
+          mode: state.mode,
+          canvasFilter: state.canvasFilter
+        }));
       }
 
-      function getInitials(title) {
-        const words = String(title || 'K').trim().split(/\s+/).filter(Boolean);
-        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-        return (words[0][0] + words[1][0]).toUpperCase();
+      function loadPrefs() {
+        try {
+          const p = JSON.parse(safeGetItem(PREFS_KEY, '{}'));
+          if (p.theme) state.theme = p.theme;
+          if (p.font) state.font = p.font;
+          if (p.fontSize) state.fontSize = Number(p.fontSize);
+          if (p.lineHeight) state.lineHeight = Number(p.lineHeight);
+          if (p.textWidth) state.textWidth = Number(p.textWidth);
+          if (p.mode) state.mode = p.mode;
+          if (typeof p.canvasFilter === 'boolean') state.canvasFilter = p.canvasFilter;
+        } catch (e) {}
       }
 
-      function calcPercent(page, total) {
-        if (!total || total <= 1) return 100;
-        return Math.min(100, Math.max(1, Math.round((page / total) * 100)));
-      }
+      function applyAppearance() {
+        el.body.setAttribute('data-theme', state.theme);
+        el.fluidText.classList.remove('font-serif-reader', 'font-sans-reader');
+        el.fluidText.classList.add(state.font === 'serif' ? 'font-serif-reader' : 'font-sans-reader');
+        el.fluidText.style.fontSize = state.fontSize + 'px';
+        el.fluidText.style.lineHeight = String(state.lineHeight);
+        el.fluidWrap.style.maxWidth = state.textWidth + 'px';
 
-      // ======================== INDEXEDDB ========================
-      function openDB() {
-        return new Promise((resolve) => {
-          if (!window.indexedDB) return resolve(null);
-          try {
-            const req = indexedDB.open(DB_NAME, DB_VERSION);
-            req.onupgradeneeded = (e) => {
-              const db = e.target.result;
-              if (!db.objectStoreNames.contains(STORE_BOOKS)) {
-                db.createObjectStore(STORE_BOOKS, { keyPath: 'id' });
-              }
-            };
-            req.onsuccess = (e) => resolve(e.target.result);
-            req.onerror = () => resolve(null);
-          } catch (e) {
-            resolve(null);
-          }
+        el.fontSizeSlider.value = String(state.fontSize);
+        el.fontSizeVal.textContent = state.fontSize + 'px';
+        el.lineHeightSlider.value = String(state.lineHeight);
+        el.lineHeightVal.textContent = state.lineHeight.toFixed(1);
+        el.textWidthSlider.value = String(state.textWidth);
+        el.textWidthVal.textContent = state.textWidth + 'px';
+
+        el.iconFluid.classList.toggle('hidden', state.mode !== 'fluid');
+        el.iconOriginal.classList.toggle('hidden', state.mode === 'fluid');
+
+        el.pdfCanvas.classList.remove('canvas-invert-dark', 'canvas-invert-sepia');
+        if (state.canvasFilter) {
+          if (state.theme === 'dark' || state.theme === 'navy') el.pdfCanvas.classList.add('canvas-invert-dark');
+          else if (state.theme === 'sepia') el.pdfCanvas.classList.add('canvas-invert-sepia');
+        }
+        el.canvasFilterToggle.checked = state.canvasFilter;
+
+        document.querySelectorAll('.theme-opt').forEach(b => {
+          const on = b.dataset.themeOpt === state.theme;
+          b.style.borderColor = on ? 'var(--accent)' : 'var(--border-subtle)';
+          b.style.backgroundColor = on ? 'var(--accent-soft)' : 'transparent';
         });
-      }
-
-      function dbGetAllBooks() {
-        return new Promise((resolve) => {
-          if (!state.db) return resolve([]);
-          try {
-            const tx = state.db.transaction(STORE_BOOKS, 'readonly');
-            const req = tx.objectStore(STORE_BOOKS).getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([]);
-          } catch (e) {
-            resolve([]);
-          }
+        document.querySelectorAll('.font-opt').forEach(b => {
+          const on = b.dataset.fontOpt === state.font;
+          b.style.borderColor = on ? 'var(--accent)' : 'var(--border-subtle)';
         });
+
+        savePrefs();
       }
 
-      function dbSaveBook(book) {
-        return new Promise((resolve) => {
-          if (!state.db) return resolve();
-          try {
-            const tx = state.db.transaction(STORE_BOOKS, 'readwrite');
-            tx.objectStore(STORE_BOOKS).put(book);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch (e) {
-            resolve();
-          }
+      // =========================================================
+      // 6) EKRAN GEÇİŞLERİ VE ÇEKMECELER
+      // =========================================================
+      function isAnyOverlayOpen() {
+        return (
+          !el.drawerBackdrop.classList.contains('hidden') ||
+          !el.deleteModal.classList.contains('hidden') ||
+          !el.noteModal.classList.contains('hidden')
+        );
+      }
+
+      function closeAllDrawers() {
+        el.panelDrawer.classList.add('drawer-closed');
+        el.settingsDrawer.classList.add('drawer-closed');
+        el.drawerBackdrop.classList.add('hidden');
+      }
+
+      function openDrawer(which) {
+        closeAllDrawers();
+        el.drawerBackdrop.classList.remove('hidden');
+        if (which === 'panel') {
+          el.panelDrawer.classList.remove('drawer-closed');
+          switchDrawerTab(state.drawerTab);
+        } else if (which === 'settings') {
+          el.settingsDrawer.classList.remove('drawer-closed');
+        }
+      }
+
+      function switchDrawerTab(tab) {
+        state.drawerTab = tab;
+        el.tabPanelNotes.classList.toggle('hidden', tab !== 'notes');
+        el.tabPanelBookmarks.classList.toggle('hidden', tab !== 'bookmarks');
+        el.tabPanelSearch.classList.toggle('hidden', tab !== 'search');
+        el.addPageNoteBtn.classList.toggle('hidden', tab !== 'notes');
+
+        document.querySelectorAll('[data-drawer-tab]').forEach(btn => {
+          const active = btn.dataset.drawerTab === tab;
+          btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'transparent';
+          btn.style.color = active ? 'var(--accent)' : 'var(--text-muted)';
         });
+
+        if (tab === 'search') {
+          setTimeout(() => el.searchInput.focus(), 60);
+        }
       }
 
-      function dbDeleteBook(id) {
-        return new Promise((resolve) => {
-          if (!state.db) return resolve();
-          try {
-            const tx = state.db.transaction(STORE_BOOKS, 'readwrite');
-            tx.objectStore(STORE_BOOKS).delete(id);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch (e) {
-            resolve();
-          }
-        });
+      function showHomeView() {
+        state.view = 'home';
+        el.body.classList.remove('focus-mode');
+        closeAllDrawers();
+        hideSelectionBar();
+        el.viewReader.classList.add('hidden');
+        el.viewReader.classList.remove('flex');
+        el.viewHome.classList.remove('hidden');
+        el.viewHome.classList.add('flex');
+        renderHomeLibrary();
+        window.scrollTo({ top: 0 });
       }
 
-      // ======================== ÖRNEK KİTAP ========================
-      function createSampleBook() {
-        const now = Date.now();
-        return {
-          id: 'sample-' + now,
-          title: 'Küllerin Ardında (Örnek Taslak)',
-          isSample: true,
-          samplePages: [
-            "Sokak lambası yağmurun altında titreyen soluk bir halka çiziyordu. Saat on biri biraz geçmişti; liman yolundan gelen tek ses, ıslak asfaltta yavaşlayan bir arabanın lastik hışırtısıydı.\n\nKapının önünde durdu, anahtarı çevirmeden önce koridorun sessizliğini dinledi. İçeride kimse olmamalıydı ama antredeki o tanıdık soğuk hava yerini hafif bir tütün kokusuna bırakmıştı.",
-            "Masaya bırakılan zarfın üzerinde ne bir isim ne de bir mühür vardı. Yalnızca köşesi iki kez katlanmıştı.\n\nZarfı açtığında içinden tek bir fotoğraf ve kurşun kalemle yazılmış kısa bir tarih çıktı. Parmağının ucu kâğıdın pürüzlü kenarında bir saniye durdu; o tarihi unutması mümkün değildi.",
-            "Ertesi sabah şehir sisle uyandı. Kıyıdaki eski kahvehanede cam kenarına oturdu, fincanı iki elinin arasına aldı ama içmedi.\n\nKarşı kaldırımda gazeteci çocuk paketleri indirirken siyah bir sedan yavaşça geçip köşede durdu. Cam aralanmadı. Yalnızca farlar bir kez yanıp söndü."
-          ],
-          totalPages: 3,
-          currentPage: 1,
-          notes: [],
-          bookmarks: [],
-          lastOpened: now,
-          addedAt: now
-        };
+      function showReaderView() {
+        state.view = 'reader';
+        el.viewHome.classList.add('hidden');
+        el.viewHome.classList.remove('flex');
+        el.viewReader.classList.remove('hidden');
+        el.viewReader.classList.add('flex');
       }
 
-      // ======================== KİTAPLIK GÖRÜNÜMÜ ========================
-      function renderLibrary() {
-        const sorted = [...state.books].sort((a, b) => (b.lastOpened || b.addedAt || 0) - (a.lastOpened || a.addedAt || 0));
+      // =========================================================
+      // 7) ANA MENÜ: KİTAPLIK YÖNETİMİ
+      // =========================================================
+      async function loadLibrary() {
+        const all = await dbGetAllBooks();
+        state.books = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        renderHomeLibrary();
+      }
 
-        if (sorted.length === 0) {
-          el.libStats.classList.add('hidden');
-          el.libContent.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
-              </div>
-              <h2>Kitaplığın henüz boş</h2>
-              <p>PDF kitaplarını veya kendi roman taslaklarını buraya ekleyip göz yormayan temalarda kaldığın yerden okuyabilirsin.</p>
-              <div class="empty-actions">
-                <button id="empty-add-btn" class="primary-btn">+ PDF Ekle</button>
-                <button id="empty-sample-btn" class="secondary-btn">Örnek Kitapla Dene</button>
-              </div>
-            </div>
-          `;
-          document.getElementById('empty-add-btn').addEventListener('click', () => el.fileInput.click());
-          document.getElementById('empty-sample-btn').addEventListener('click', async () => {
-            const sample = createSampleBook();
-            state.books.push(sample);
-            await dbSaveBook(sample);
-            renderLibrary();
-            openBook(sample.id);
-          });
+      function renderHomeLibrary() {
+        if (!state.books.length) {
+          el.emptyState.classList.remove('hidden');
+          el.booksSection.classList.add('hidden');
           return;
         }
 
-        const totalNotes = sorted.reduce((sum, b) => sum + (b.notes ? b.notes.length : 0), 0);
-        el.libStats.textContent = `${sorted.length} kitap · ${totalNotes} not`;
-        el.libStats.classList.remove('hidden');
+        el.emptyState.classList.add('hidden');
+        el.booksSection.classList.remove('hidden');
 
-        const featured = sorted[0];
-        const others = sorted.slice(1);
-        const fPct = calcPercent(featured.currentPage || 1, featured.totalPages || 1);
+        // Tek satırlık sade özet
+        let totalNotes = 0;
+        state.books.forEach(b => { totalNotes += loadBookNotes(b.id).length; });
+        el.librarySummaryText.textContent = `${state.books.length} kitap · ${totalNotes} not`;
 
-        let html = `
-          <div class="featured-card" data-open-id="${escapeHtml(featured.id)}">
-            <div class="book-cover" style="${getCoverStyle(featured.title)}">
-              <div class="cover-spine"></div>
-              <div class="cover-abbr">${escapeHtml(getInitials(featured.title))}</div>
-              <div class="cover-lines">
-                <span style="width:70%;"></span>
-                <span style="width:45%;"></span>
-              </div>
+        // Öne Çıkan Kart (En son açılan kitap)
+        const latest = state.books[0];
+        const latestPct = calcPercent(latest.currentPage, latest.totalPages);
+        const pal = getBookPalette(latest.title);
+
+        el.continueReadingCard.innerHTML = `
+          <div data-open-book="${latest.id}" class="surface border rounded-2xl p-4 sm:p-5 cursor-pointer transition-colors hover:border-indigo-400/60 flex items-center gap-4">
+            <div class="w-14 h-20 sm:w-16 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 border" style="border-color: var(--border-subtle);">
+              <svg viewBox="0 0 64 96" class="w-full h-full block" aria-hidden="true">
+                <rect x="0" y="0" width="64" height="96" fill="${pal.bg}" />
+                <rect x="0" y="0" width="10" height="96" fill="${pal.spine}" />
+                <rect x="18" y="22" width="34" height="4" rx="2" fill="${pal.accent}" opacity="0.88" />
+                <rect x="18" y="32" width="24" height="3" rx="1.5" fill="#ffffff" opacity="0.35" />
+                <rect x="18" y="76" width="16" height="3" rx="1.5" fill="#ffffff" opacity="0.25" />
+              </svg>
             </div>
-            <div class="featured-info">
-              <div class="featured-tag">Okumaya Devam Et</div>
-              <h2 class="book-title">${escapeHtml(featured.title)}</h2>
-              <div class="book-meta-line">Sayfa ${featured.currentPage || 1} / ${featured.totalPages || 1} · %${fPct}</div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${fPct}%;"></div>
+            <div class="min-w-0 flex-1 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-bold truncate">${escapeHtml(latest.title)}</h2>
+                  <p class="text-xs text-muted mt-1">Sayfa ${latest.currentPage} / ${latest.totalPages} · %${latestPct}</p>
+                </div>
+                <button data-del-book="${latest.id}" type="button" title="Kitabı Sil" class="w-8 h-8 rounded-lg text-muted hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
               </div>
-            </div>
-            <div class="card-actions">
-              <button class="delete-btn" data-delete-id="${escapeHtml(featured.id)}" title="Kitabı Sil" aria-label="Sil">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                  <path d="M10 11v6M14 11v6"></path>
-                </svg>
-              </button>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
+                <div class="h-full rounded-full transition-all duration-300" style="width: ${latestPct}%; background-color: var(--accent-solid);"></div>
+              </div>
             </div>
           </div>
         `;
 
-        if (others.length > 0) {
-          html += `<p class="section-label">Diğer Kitaplar</p><div class="books-grid">`;
-          others.forEach(b => {
-            const pct = calcPercent(b.currentPage || 1, b.totalPages || 1);
-            html += `
-              <div class="book-card" data-open-id="${escapeHtml(b.id)}">
-                <div class="book-cover book-cover-sm" style="${getCoverStyle(b.title)}">
-                  <div class="cover-spine"></div>
-                  <div class="cover-abbr">${escapeHtml(getInitials(b.title))}</div>
-                </div>
-                <div class="book-card-info">
-                  <div class="book-card-title">${escapeHtml(b.title)}</div>
-                  <div class="book-card-meta">Sayfa ${b.currentPage || 1} / ${b.totalPages || 1} · %${pct}</div>
-                  <div class="progress-track">
-                    <div class="progress-fill" style="width:${pct}%;"></div>
-                  </div>
-                </div>
-                <button class="delete-btn" data-delete-id="${escapeHtml(b.id)}" title="Kitabı Sil" aria-label="Sil">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                  </svg>
-                </button>
-              </div>
-            `;
-          });
-          html += `</div>`;
+        // Diğer Kitaplar (Yalnızca 2+ kitap varsa)
+        const restBooks = state.books.slice(1);
+        if (!restBooks.length) {
+          el.otherBooksWrap.classList.add('hidden');
+          el.booksGrid.innerHTML = '';
+          return;
         }
 
-        el.libContent.innerHTML = html;
+        el.otherBooksWrap.classList.remove('hidden');
+        el.booksGrid.innerHTML = restBooks.map(book => {
+          const pct = calcPercent(book.currentPage, book.totalPages);
+          const bp = getBookPalette(book.title);
+          return `
+            <div data-open-book="${book.id}" class="surface border rounded-2xl overflow-hidden cursor-pointer transition-colors hover:border-indigo-400/60 flex">
+              <div class="w-1.5 flex-shrink-0" style="background-color: ${bp.accent};"></div>
+              <div class="flex-1 min-w-0 p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-sm font-semibold truncate">${escapeHtml(book.title)}</h3>
+                    <p class="text-xs text-muted mt-1">Sayfa ${book.currentPage} / ${book.totalPages} · %${pct}</p>
+                  </div>
+                  <button data-del-book="${book.id}" type="button" title="Kitabı Sil" class="w-8 h-8 rounded-lg text-muted hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
+                  <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: var(--accent-solid);"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
-      // ======================== PDF EKLEME ========================
-      async function handleFiles(fileList) {
-        const files = Array.from(fileList || []).filter(f =>
-          f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+      async function addPdfFiles(fileList) {
+        if (!window.pdfjsLib) {
+          showToast('PDF motoru yüklenemedi. İnternet bağlantını kontrol et.');
+          return;
+        }
+        const files = Array.from(fileList || []).filter(
+          f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
         );
         if (!files.length) {
           showToast('Lütfen geçerli bir PDF dosyası seç.');
           return;
         }
 
-        let lastAddedId = null;
+        showToast(files.length > 1 ? `${files.length} PDF ekleniyor...` : 'PDF ekleniyor...');
+        let addedCount = 0;
+
         for (const file of files) {
           try {
             const buffer = await file.arrayBuffer();
-            let totalPages = 1;
-            if (window.pdfjsLib) {
-              const doc = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
-              totalPages = doc.numPages || 1;
-              await doc.destroy();
-            }
-            const now = Date.now() + Math.floor(Math.random() * 1000);
-            const cleanTitle = file.name.replace(/\.pdf$/i, '').trim() || 'Adsız Kitap';
-            const book = {
-              id: 'pdf-' + now,
+            const pdfDoc = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+            const cleanTitle = file.name.replace(/\.pdf$/i, '');
+            const record = {
+              id: 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               title: cleanTitle,
               isSample: false,
-              data: buffer,
-              totalPages: totalPages,
+              totalPages: pdfDoc.numPages,
               currentPage: 1,
-              notes: [],
-              bookmarks: [],
-              lastOpened: now,
-              addedAt: now
+              blob: new Blob([buffer], { type: 'application/pdf' }),
+              updatedAt: Date.now()
             };
-            state.books.push(book);
-            await dbSaveBook(book);
-            lastAddedId = book.id;
+            await dbPutBook(record);
+            addedCount++;
           } catch (err) {
-            showToast(`"${file.name}" okunamadı.`);
+            console.error('PDF ekleme hatası:', err);
           }
         }
 
-        renderLibrary();
-        if (files.length === 1 && lastAddedId) {
-          openBook(lastAddedId);
-        } else if (lastAddedId) {
-          showToast(`${files.length} kitap eklendi.`);
-        }
+        await loadLibrary();
+        showToast(addedCount > 0 ? (addedCount > 1 ? `${addedCount} kitap eklendi` : 'Kitap eklendi') : 'PDF okunamadı.');
       }
 
-      // ======================== OKUYUCU ========================
+      async function addAndOpenSampleBook() {
+        const record = {
+          id: 'sample_' + Date.now(),
+          title: 'Karanlık Sokak (Örnek Roman)',
+          isSample: true,
+          totalPages: SAMPLE_BOOK_PAGES.length,
+          currentPage: 1,
+          updatedAt: Date.now()
+        };
+        await dbPutBook(record);
+        await loadLibrary();
+        await openBook(record.id);
+      }
+
       async function openBook(bookId) {
-        const book = state.books.find(b => b.id === bookId);
-        if (!book) return;
-
-        if (state.pdfDoc) {
-          try { await state.pdfDoc.destroy(); } catch (e) {}
-          state.pdfDoc = null;
+        const book = await dbGetBook(bookId);
+        if (!book) {
+          showToast('Kitap bulunamadı.');
+          return;
         }
 
-        state.currentBook = book;
+        state.activeBook = book;
+        state.activeNotes = loadBookNotes(book.id);
+        state.activeBookmarks = loadBookBookmarks(book.id);
         state.pageTextCache = {};
-        state.activeSearchTerm = '';
-        state.focusMode = false;
-        el.readerView.classList.remove('focus-mode');
+        state.tempSearchHighlight = '';
+        state.zoom = 1.0;
 
-        book.lastOpened = Date.now();
-        await dbSaveBook(book);
-
+        el.searchInput.value = '';
+        el.searchClearBtn.classList.add('hidden');
+        el.searchStatus.textContent = 'Aramak için en az 2 karakter yaz.';
+        el.searchResults.innerHTML = '';
         el.readerTitle.textContent = book.title;
-        el.libraryView.classList.add('hidden');
-        el.readerView.classList.remove('hidden');
 
-        if (!book.isSample) {
-          if (!window.pdfjsLib) {
-            showToast('PDF motoru yüklenemedi. İnternet bağlantını kontrol et.');
-            return;
+        showReaderView();
+        el.loadingBox.classList.remove('hidden');
+        el.fluidWrap.classList.add('hidden');
+        el.originalWrap.classList.add('hidden');
+
+        try {
+          if (book.isSample) {
+            state.pdfDoc = null;
+          } else if (book.blob && window.pdfjsLib) {
+            const buf = await book.blob.arrayBuffer();
+            state.pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          } else {
+            throw new Error('PDF motoru hazır değil.');
           }
-          try {
-            el.reflowContainer.innerHTML = '<div class="page-loading">Kitap hazırlanıyor...</div>';
-            state.pdfDoc = await window.pdfjsLib.getDocument({ data: book.data.slice(0) }).promise;
-            book.totalPages = state.pdfDoc.numPages || 1;
-          } catch (e) {
-            el.reflowContainer.innerHTML = '<div class="page-loading">Bu PDF açılamadı.</div>';
-            return;
-          }
-        }
 
-        if (book.isSample && state.mode === 'original') {
-          state.mode = 'reflow';
+          book.updatedAt = Date.now();
+          await dbPutBook(book);
+          renderNotesList();
+          renderBookmarksList();
+          updateBookmarkBtn();
+          await renderCurrentPage();
+        } catch (err) {
+          console.error(err);
+          showToast('Kitap açılırken hata oluştu.');
+          showHomeView();
         }
-
-        updateModeUI();
-        applySettings();
-        await renderCurrentPage();
       }
 
-      async function closeReader() {
-        closeAllDrawers();
-        hideSelectionBar();
-        if (state.currentBook) {
-          await dbSaveBook(state.currentBook);
-        }
-        if (state.pdfDoc) {
-          try { await state.pdfDoc.destroy(); } catch (e) {}
-          state.pdfDoc = null;
-        }
-        state.currentBook = null;
-        el.readerView.classList.add('hidden');
-        el.libraryView.classList.remove('hidden');
-        renderLibrary();
+      async function persistProgress() {
+        if (!state.activeBook) return;
+        const b = state.activeBook;
+        b.updatedAt = Date.now();
+        await dbPutBook(b);
+        const idx = state.books.findIndex(x => x.id === b.id);
+        if (idx !== -1) state.books[idx] = { ...b };
       }
 
-      function updateModeUI() {
-        const isOrig = state.mode === 'original';
-        el.modeBtn.classList.toggle('active', isOrig);
-        el.reflowContainer.classList.toggle('hidden', isOrig);
-        el.canvasContainer.classList.toggle('hidden', !isOrig);
-      }
+      // =========================================================
+      // 8) SAYFA RENDER & METİN ÇIKARMA
+      // =========================================================
+      async function extractParagraphs(pageNum) {
+        if (state.pageTextCache[pageNum]) return state.pageTextCache[pageNum];
 
-      function updateNavUI() {
-        const b = state.currentBook;
-        if (!b) return;
-        const page = b.currentPage || 1;
-        const total = b.totalPages || 1;
-        const pct = calcPercent(page, total);
-
-        el.pageSlider.min = 1;
-        el.pageSlider.max = total;
-        el.pageSlider.value = page;
-        el.navStatus.textContent = `${page}/${total} · %${pct}`;
-        el.prevPageBtn.disabled = page <= 1;
-        el.nextPageBtn.disabled = page >= total;
-
-        const isBookmarked = Array.isArray(b.bookmarks) && b.bookmarks.includes(page);
-        el.bookmarkBtn.classList.toggle('active', isBookmarked);
-        const svgPath = el.bookmarkBtn.querySelector('path');
-        if (svgPath) svgPath.setAttribute('fill', isBookmarked ? 'currentColor' : 'none');
-      }
-
-      async function getPageText(pageNum) {
-        if (state.pageTextCache[pageNum] !== undefined) {
-          return state.pageTextCache[pageNum];
+        if (state.activeBook.isSample) {
+          const res = SAMPLE_BOOK_PAGES[pageNum - 1] || [];
+          state.pageTextCache[pageNum] = res;
+          return res;
         }
-        const b = state.currentBook;
-        if (!b) return '';
-        if (b.isSample) {
-          const txt = (b.samplePages && b.samplePages[pageNum - 1]) || '';
-          state.pageTextCache[pageNum] = txt;
-          return txt;
-        }
-        if (!state.pdfDoc) return '';
+
         const page = await state.pdfDoc.getPage(pageNum);
         const tc = await page.getTextContent();
+        const items = tc.items.filter(it => it.str && it.str.trim().length > 0);
+        if (!items.length) {
+          const emptyRes = ['(Bu sayfada seçilebilir metin bulunamadı. Sağ üstten Orijinal Sayfa moduna geçebilirsin.)'];
+          state.pageTextCache[pageNum] = emptyRes;
+          return emptyRes;
+        }
 
         const lines = [];
-        for (const item of tc.items) {
-          const str = item.str || '';
-          if (!str && !item.hasEOL) continue;
-          const y = item.transform ? item.transform[5] : 0;
-          const x = item.transform ? item.transform[4] : 0;
-          const lastLine = lines[lines.length - 1];
-          if (lastLine && Math.abs(lastLine.y - y) <= 4) {
-            lastLine.text += (lastLine.text && !lastLine.text.endsWith(' ') && !str.startsWith(' ') ? ' ' : '') + str;
+        let cur = { y: items[0].transform[5], text: items[0].str, h: items[0].height || 12 };
+        for (let i = 1; i < items.length; i++) {
+          const it = items[i];
+          const y = it.transform[5];
+          const h = it.height || 12;
+          if (Math.abs(y - cur.y) <= Math.max(4, h * 0.45)) {
+            cur.text += (cur.text.endsWith(' ') || it.str.startsWith(' ') ? '' : ' ') + it.str;
           } else {
-            lines.push({ y, x, text: str });
+            lines.push(cur);
+            cur = { y, text: it.str, h };
           }
         }
+        lines.push(cur);
 
-        const cleanLines = lines.map(l => ({
-          y: l.y,
-          x: l.x,
-          text: l.text.replace(/\s+/g, ' ').trim()
-        })).filter(l => l.text.length > 0);
-
-        if (!cleanLines.length) {
-          state.pageTextCache[pageNum] = '';
-          return '';
-        }
-
-        const gaps = [];
-        for (let i = 1; i < cleanLines.length; i++) {
-          const dy = Math.abs(cleanLines[i - 1].y - cleanLines[i].y);
-          if (dy > 4 && dy < 80) gaps.push(dy);
-        }
-        gaps.sort((a, c) => a - c);
-        const normalGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 16;
-
-        const xs = cleanLines.map(l => l.x).sort((a, c) => a - c);
-        const baseLeftX = xs[Math.floor(xs.length * 0.2)] || 0;
-
-        const paragraphs = [];
-        let currentPara = cleanLines[0].text;
-
-        for (let i = 1; i < cleanLines.length; i++) {
-          const prev = cleanLines[i - 1];
-          const curr = cleanLines[i];
-          const dy = Math.abs(prev.y - curr.y);
-          const hasBigGap = dy > normalGap * 1.45;
-          const hasIndent = (curr.x - baseLeftX) > 10 && /[.!?:”"»…]$/.test(prev.text);
-          const isShortEnd = prev.text.length < 42 && /[.!?:”"»…]$/.test(prev.text);
-
-          if (hasBigGap || hasIndent || isShortEnd) {
-            paragraphs.push(currentPara.trim());
-            currentPara = curr.text;
+        const paras = [];
+        let para = lines[0].text.trim();
+        for (let i = 1; i < lines.length; i++) {
+          const prev = lines[i - 1];
+          const curr = lines[i];
+          const gap = Math.abs(prev.y - curr.y);
+          const step = Math.max(12, prev.h * 1.45);
+          const txt = curr.text.trim();
+          if (gap > step * 1.25 || (/[.!?…"”]$/.test(para) && gap > step * 1.05)) {
+            paras.push(para);
+            para = txt;
           } else {
-            if (currentPara.endsWith('-') && /^[a-zçğıöşü]/.test(curr.text)) {
-              currentPara = currentPara.slice(0, -1) + curr.text;
-            } else {
-              currentPara += ' ' + curr.text;
-            }
+            para = (para.endsWith('-') && !para.endsWith(' -')) ? para.slice(0, -1) + txt : para + ' ' + txt;
           }
         }
-        if (currentPara.trim()) paragraphs.push(currentPara.trim());
-
-        const joined = paragraphs.join('\n\n');
-        state.pageTextCache[pageNum] = joined;
-        return joined;
+        if (para) paras.push(para);
+        state.pageTextCache[pageNum] = paras;
+        return paras;
       }
 
-      function applyHighlightsToHtml(rawText, pageNum) {
-        let html = escapeHtml(rawText);
-        const b = state.currentBook;
-
-        if (b && Array.isArray(b.notes)) {
-          const pageHighlights = b.notes.filter(n => n.page === pageNum && n.quote);
-          pageHighlights.forEach(h => {
-            const safeQuote = escapeHtml(h.quote);
-            if (safeQuote.length > 1) {
-              const cls = 'hl-' + (h.color || 'yellow');
-              html = html.split(safeQuote).join(`<mark class="${cls}">${safeQuote}</mark>`);
-            }
-          });
-        }
-
-        if (state.activeSearchTerm) {
-          const term = state.activeSearchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          try {
-            const re = new RegExp(`(${term})`, 'gi');
-            html = html.replace(re, '<mark class="search-hit">$1</mark>');
-          } catch (e) {}
-        }
-
+      function applyHighlights(escapedText, list) {
+        let html = escapedText;
+        list.forEach(item => {
+          if (!item.quote) return;
+          const q = escapeHtml(item.quote);
+          const idx = html.indexOf(q);
+          if (idx !== -1) {
+            html = html.slice(0, idx) + `<mark class="hl hl-${item.color || 'yellow'}" data-hl-id="${item.id}">${q}</mark>` + html.slice(idx + q.length);
+          }
+        });
         return html;
       }
 
-      async function renderCurrentPage() {
-        const b = state.currentBook;
-        if (!b) return;
-        const pageNum = Math.min(Math.max(1, b.currentPage || 1), b.totalPages || 1);
-        b.currentPage = pageNum;
-
-        updateNavUI();
-        hideSelectionBar();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-
-        if (state.mode === 'reflow' || b.isSample) {
-          el.reflowContainer.innerHTML = '<div class="page-loading">Sayfa yükleniyor...</div>';
-          const text = await getPageText(pageNum);
-          if (!text.trim()) {
-            el.reflowContainer.innerHTML = '<div class="page-loading">Bu sayfada seçilebilir metin bulunamadı. Sağ üstten Orijinal Sayfa moduna geçebilirsin.</div>';
-          } else {
-            const paras = text.split(/\n{2,}/).filter(p => p.trim());
-            el.reflowContainer.innerHTML = paras
-              .map(p => `<p>${applyHighlightsToHtml(p.trim(), pageNum)}</p>`)
-              .join('');
+      function applySearchHighlightToDom(container, term) {
+        if (!term || term.length < 2) return;
+        const lowerTerm = term.toLocaleLowerCase('tr-TR');
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.nodeValue && n.nodeValue.toLocaleLowerCase('tr-TR').includes(lowerTerm)) {
+            nodes.push(n);
           }
-        } else {
-          await renderOriginalCanvas(pageNum);
         }
-
-        dbSaveBook(b);
+        let firstMark = null;
+        nodes.forEach(textNode => {
+          const val = textNode.nodeValue;
+          const lowerVal = val.toLocaleLowerCase('tr-TR');
+          const frag = document.createDocumentFragment();
+          let pos = 0;
+          let idx;
+          while ((idx = lowerVal.indexOf(lowerTerm, pos)) !== -1) {
+            if (idx > pos) frag.appendChild(document.createTextNode(val.slice(pos, idx)));
+            const mark = document.createElement('mark');
+            mark.className = 'search-hl';
+            mark.textContent = val.slice(idx, idx + term.length);
+            if (!firstMark) firstMark = mark;
+            frag.appendChild(mark);
+            pos = idx + term.length;
+          }
+          if (pos < val.length) frag.appendChild(document.createTextNode(val.slice(pos)));
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+        if (firstMark) {
+          setTimeout(() => firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        }
       }
 
-      async function renderOriginalCanvas(pageNum) {
-        if (!state.pdfDoc) return;
-        if (state.renderTask) {
-          try { state.renderTask.cancel(); } catch (e) {}
-        }
-        const page = await state.pdfDoc.getPage(pageNum);
-        const baseViewport = page.getViewport({ scale: 1 });
-        const availWidth = Math.min(window.innerWidth - 20, 1020);
-        const scale = Math.max(1.0, availWidth / baseViewport.width);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = page.getViewport({ scale: scale * dpr });
-
+      async function renderCanvas(pageNum) {
         const canvas = el.pdfCanvas;
         const ctx = canvas.getContext('2d');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        state.renderTask = page.render({ canvasContext: ctx, viewport });
+        if (state.activeBook.isSample) {
+          const baseW = Math.min(window.innerWidth - 32, 660);
+          const w = Math.round(baseW * state.zoom);
+          const h = Math.round(w * 1.414);
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          canvas.style.width = w + 'px';
+          canvas.style.height = h + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#18181b';
+          const paras = SAMPLE_BOOK_PAGES[pageNum - 1] || [];
+          let y = 56 * state.zoom;
+          const pad = 42 * state.zoom;
+          const maxW = w - pad * 2;
+          paras.forEach((p, idx) => {
+            ctx.font = `${idx === 0 ? '600' : '400'} ${Math.round((idx === 0 ? 15 : 13.5) * state.zoom)}px Lora, Georgia, serif`;
+            let line = '';
+            p.split(' ').forEach(word => {
+              const test = line ? line + ' ' + word : word;
+              if (ctx.measureText(test).width > maxW && line) {
+                ctx.fillText(line, pad, y);
+                line = word;
+                y += 22 * state.zoom;
+              } else line = test;
+            });
+            if (line) { ctx.fillText(line, pad, y); y += 30 * state.zoom; }
+          });
+          return;
+        }
+
+        const page = await state.pdfDoc.getPage(pageNum);
+        const unscaled = page.getViewport({ scale: 1 });
+        const targetW = Math.min(window.innerWidth - 32, 820);
+        const vp = page.getViewport({ scale: (targetW / unscaled.width) * state.zoom });
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        canvas.style.width = Math.floor(vp.width) + 'px';
+        canvas.style.height = Math.floor(vp.height) + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      }
+
+      async function renderCurrentPage() {
+        if (!state.activeBook) return;
+        hideSelectionBar();
+        const b = state.activeBook;
+        const pct = calcPercent(b.currentPage, b.totalPages);
+
+        el.pageSlider.max = String(b.totalPages);
+        el.pageSlider.value = String(b.currentPage);
+        el.pageIndicator.textContent = `${b.currentPage} / ${b.totalPages} · %${pct}`;
+        el.prevPageBtn.disabled = b.currentPage <= 1;
+        el.nextPageBtn.disabled = b.currentPage >= b.totalPages;
+        updateBookmarkBtn();
+
+        el.loadingBox.classList.remove('hidden');
+        let jumpedToSearch = false;
         try {
-          await state.renderTask.promise;
-        } catch (e) {}
-      }
-
-      function goToPage(num) {
-        const b = state.currentBook;
-        if (!b) return;
-        const clamped = Math.min(Math.max(1, num), b.totalPages || 1);
-        if (clamped === b.currentPage) return;
-        b.currentPage = clamped;
-        renderCurrentPage();
-      }
-
-      // ======================== NOTLAR, YER İMLERİ, ARAMA ========================
-      function renderNotesTab() {
-        const b = state.currentBook;
-        if (!b || !b.notes || !b.notes.length) {
-          el.notesList.innerHTML = '<div class="empty-mini">Henüz not veya işaretleme yok. Akışkan modda metin seçerek işaretleyebilirsin.</div>';
-          return;
-        }
-        const sorted = [...b.notes].sort((a, c) => a.page - c.page || a.createdAt - c.createdAt);
-        el.notesList.innerHTML = sorted.map(n => `
-          <div class="item-card" data-jump-page="${n.page}">
-            <div class="item-head">
-              <span>Sayfa ${n.page}</span>
-              <button class="delete-btn" data-del-note="${escapeHtml(n.id)}" title="Notu Sil">✕</button>
-            </div>
-            ${n.quote ? `<div class="item-quote c-${escapeHtml(n.color || 'yellow')}">${escapeHtml(n.quote)}</div>` : ''}
-            ${n.note ? `<div class="item-note">${escapeHtml(n.note)}</div>` : ''}
-          </div>
-        `).join('');
-      }
-
-      function renderBookmarksTab() {
-        const b = state.currentBook;
-        if (!b || !b.bookmarks || !b.bookmarks.length) {
-          el.bookmarksList.innerHTML = '<div class="empty-mini">Henüz yer imi eklemedin. Üst çubuktaki yer imi ikonuna basarak bulunduğun sayfayı kaydedebilirsin.</div>';
-          return;
-        }
-        const sorted = [...b.bookmarks].sort((a, c) => a - c);
-        el.bookmarksList.innerHTML = sorted.map(p => `
-          <div class="item-card" data-jump-page="${p}">
-            <div class="item-head" style="margin-bottom:0;">
-              <span style="color:var(--text);font-weight:600;">Sayfa ${p}</span>
-              <button class="delete-btn" data-del-bm="${p}" title="Kaldır">✕</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      async function runBookSearch() {
-        const b = state.currentBook;
-        const query = el.searchInput.value.trim();
-        if (!b || !query) {
-          el.searchResults.innerHTML = '<div class="empty-mini">Aramak istediğin kelimeyi yaz.</div>';
-          return;
-        }
-        el.searchResults.innerHTML = '<div class="empty-mini">Aranıyor...</div>';
-        const qLower = query.toLocaleLowerCase('tr-TR');
-        const matches = [];
-        const total = b.totalPages || 1;
-
-        for (let p = 1; p <= total; p++) {
-          const text = await getPageText(p);
-          const tLower = text.toLocaleLowerCase('tr-TR');
-          const idx = tLower.indexOf(qLower);
-          if (idx !== -1) {
-            const start = Math.max(0, idx - 45);
-            const end = Math.min(text.length, idx + query.length + 65);
-            const snippet = (start > 0 ? '...' : '') + text.slice(start, end).replace(/\s+/g, ' ') + (end < text.length ? '...' : '');
-            matches.push({ page: p, snippet });
+          if (state.mode === 'fluid') {
+            el.originalWrap.classList.add('hidden');
+            el.originalWrap.classList.remove('flex');
+            el.fluidWrap.classList.remove('hidden');
+            el.fluidPageLabel.textContent = `Sayfa ${b.currentPage} / ${b.totalPages}`;
+            const paras = await extractParagraphs(b.currentPage);
+            const pageHls = state.activeNotes.filter(a => a.type === 'highlight' && a.page === b.currentPage);
+            el.fluidText.innerHTML = paras.map(p => `<p>${applyHighlights(escapeHtml(p), pageHls)}</p>`).join('');
+            if (state.tempSearchHighlight) {
+              applySearchHighlightToDom(el.fluidText, state.tempSearchHighlight);
+              state.tempSearchHighlight = '';
+              jumpedToSearch = true;
+            }
+          } else {
+            el.fluidWrap.classList.add('hidden');
+            el.originalWrap.classList.remove('hidden');
+            el.originalWrap.classList.add('flex');
+            el.zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+            await renderCanvas(b.currentPage);
           }
+        } finally {
+          el.loadingBox.classList.add('hidden');
+          if (!jumpedToSearch) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-
-        if (!matches.length) {
-          el.searchResults.innerHTML = '<div class="empty-mini">Eşleşen sonuç bulunamadı.</div>';
-          return;
-        }
-
-        state.activeSearchTerm = query;
-        el.searchResults.innerHTML = matches.map(m => `
-          <div class="item-card" data-jump-page="${m.page}" data-search-jump="1">
-            <div class="item-head"><span>Sayfa ${m.page}</span></div>
-            <div class="item-note">${escapeHtml(m.snippet)}</div>
-          </div>
-        `).join('');
       }
 
-      function exportNotes(ext) {
-        const b = state.currentBook;
-        if (!b || !b.notes || !b.notes.length) {
-          showToast('Dışa aktarılacak not bulunamadı.');
-          return;
-        }
-        const sorted = [...b.notes].sort((a, c) => a.page - c.page);
-        let content = ext === 'md' ? `# ${b.title} — Notlar\n\n` : `${b.title} — Notlar\n\n`;
-        sorted.forEach(n => {
-          content += ext === 'md' ? `## Sayfa ${n.page}\n` : `[Sayfa ${n.page}]\n`;
-          if (n.quote) content += ext === 'md' ? `> ${n.quote}\n\n` : `"${n.quote}"\n`;
-          if (n.note) content += `${n.note}\n\n`;
-        });
-        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${b.title.replace(/[^\w\u00C0-\u024F-]+/g, '_')}_notlar.${ext}`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      async function goToPage(num) {
+        if (!state.activeBook) return;
+        const target = Math.min(Math.max(1, parseInt(num, 10) || 1), state.activeBook.totalPages);
+        state.activeBook.currentPage = target;
+        await persistProgress();
+        await renderCurrentPage();
       }
 
-      // ======================== ÇEKMECELER & SEÇİM ========================
-      function openDrawer(drawerEl, isSettings) {
-        closeAllDrawers();
-        el.drawerBackdrop.classList.toggle('light-backdrop', !!isSettings);
-        el.drawerBackdrop.classList.remove('hidden');
-        drawerEl.classList.remove('hidden');
-      }
-
-      function closeAllDrawers() {
-        el.drawerBackdrop.classList.add('hidden');
-        el.drawerBackdrop.classList.remove('light-backdrop');
-        el.toolsDrawer.classList.add('hidden');
-        el.settingsDrawer.classList.add('hidden');
-      }
-
+      // =========================================================
+      // 9) NOTLAR, YER İMLERİ VE KİTAP İÇİ ARAMA
+      // =========================================================
       function hideSelectionBar() {
         el.selectionBar.classList.add('hidden');
-        state.pendingSelectionText = '';
+        state.pendingQuote = null;
       }
 
-      function checkTextSelection() {
-        if (!state.currentBook || state.mode !== 'reflow') return;
+      function checkSelection() {
+        if (state.view !== 'reader' || !state.activeBook || state.mode !== 'fluid' || isAnyOverlayOpen()) return;
         const sel = window.getSelection();
-        if (!sel || sel.isCollapsed) {
+        if (!sel || sel.isCollapsed || !el.fluidText.contains(sel.anchorNode)) {
           hideSelectionBar();
           return;
         }
-        const text = sel.toString().trim();
-        if (text.length < 2) {
-          hideSelectionBar();
-          return;
-        }
-        if (!el.reflowContainer.contains(sel.anchorNode)) return;
+        const txt = sel.toString().trim();
+        if (txt.length < 2) { hideSelectionBar(); return; }
 
+        state.pendingQuote = txt;
         const rect = sel.getRangeAt(0).getBoundingClientRect();
-        state.pendingSelectionText = text;
-        el.selectionBar.style.left = Math.min(window.innerWidth - 130, Math.max(12, rect.left + rect.width / 2 - 55)) + 'px';
-        el.selectionBar.style.top = Math.max(64, rect.top - 48) + 'px';
         el.selectionBar.classList.remove('hidden');
+        const barW = el.selectionBar.offsetWidth || 190;
+        const barH = el.selectionBar.offsetHeight || 42;
+        const left = Math.min(Math.max(10, rect.left + rect.width / 2 - barW / 2), window.innerWidth - barW - 10);
+        let top = rect.top - barH - 8;
+        if (top < 60) top = Math.min(window.innerHeight - barH - 72, rect.bottom + 8);
+        el.selectionBar.style.left = left + 'px';
+        el.selectionBar.style.top = top + 'px';
       }
 
-      // ======================== OLAY DİNLEYİCİLERİ ========================
-      function bindEvents() {
-        el.libAddBtn.addEventListener('click', () => el.fileInput.click());
-        el.fileInput.addEventListener('change', (e) => {
-          if (e.target.files && e.target.files.length) {
-            handleFiles(e.target.files);
-            e.target.value = '';
+      async function addHighlight(color, note = '') {
+        if (!state.activeBook || !state.pendingQuote) return;
+        state.activeNotes.unshift({
+          id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          type: 'highlight',
+          page: state.activeBook.currentPage,
+          quote: state.pendingQuote,
+          color,
+          note: note.trim()
+        });
+        saveBookNotes(state.activeBook.id, state.activeNotes);
+        window.getSelection().removeAllRanges();
+        hideSelectionBar();
+        renderNotesList();
+        await renderCurrentPage();
+        showToast('İşaretlendi');
+      }
+
+      function renderNotesList() {
+        const list = state.activeNotes || [];
+        el.notesBadge.textContent = String(list.length);
+        el.notesBadge.classList.toggle('hidden', list.length === 0);
+
+        if (!list.length) {
+          el.notesList.innerHTML = `<p class="text-xs text-muted text-center py-10">Henüz not veya işaretleme yok.</p>`;
+          return;
+        }
+        const dots = { yellow: '#eab308', coral: '#f43f5e', purple: '#a855f7' };
+        el.notesList.innerHTML = list.map(item => `
+          <div class="elevated border rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <button data-note-jump="${item.page}" type="button" class="font-semibold hover:underline" style="color: var(--accent);">Sayfa ${item.page}</button>
+              <button data-note-del="${item.id}" type="button" class="text-muted hover:text-rose-400 px-1">✕</button>
+            </div>
+            ${item.quote ? `<p data-note-jump="${item.page}" class="cursor-pointer italic border-l-2 pl-2 opacity-90" style="border-color: ${dots[item.color] || 'var(--accent)'};">“${escapeHtml(item.quote)}”</p>` : ''}
+            ${item.note ? `<p class="leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      function updateBookmarkBtn() {
+        if (!state.activeBook) return;
+        const isMarked = state.activeBookmarks.some(b => b.page === state.activeBook.currentPage);
+        el.bookmarkIcon.setAttribute('fill', isMarked ? 'currentColor' : 'none');
+        el.bookmarkBtn.style.color = isMarked ? 'var(--accent)' : '';
+      }
+
+      async function toggleBookmark() {
+        if (!state.activeBook) return;
+        const page = state.activeBook.currentPage;
+        const idx = state.activeBookmarks.findIndex(b => b.page === page);
+        if (idx !== -1) {
+          state.activeBookmarks.splice(idx, 1);
+          showToast(`Sayfa ${page} yer imi kaldırıldı`);
+        } else {
+          let preview = '';
+          try {
+            const paras = await extractParagraphs(page);
+            preview = (paras[0] || '').slice(0, 90);
+          } catch (e) {}
+          state.activeBookmarks.push({ page, preview });
+          state.activeBookmarks.sort((a, b) => a.page - b.page);
+          showToast(`Sayfa ${page} yer imlendi`);
+        }
+        saveBookBookmarks(state.activeBook.id, state.activeBookmarks);
+        updateBookmarkBtn();
+        renderBookmarksList();
+      }
+
+      function renderBookmarksList() {
+        const list = state.activeBookmarks || [];
+        if (!list.length) {
+          el.bookmarksList.innerHTML = `<p class="text-xs text-muted text-center py-10">Henüz yer imli sayfa yok.</p>`;
+          return;
+        }
+        el.bookmarksList.innerHTML = list.map(bm => `
+          <div class="elevated border rounded-xl p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <button data-bm-jump="${bm.page}" type="button" class="font-semibold hover:underline" style="color: var(--accent);">Sayfa ${bm.page}</button>
+              <button data-bm-del="${bm.page}" type="button" class="text-muted hover:text-rose-400 px-1">✕</button>
+            </div>
+            ${bm.preview ? `<p data-bm-jump="${bm.page}" class="cursor-pointer text-muted leading-relaxed">${escapeHtml(bm.preview)}...</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      let searchToken = 0;
+      async function runBookSearch(rawQuery) {
+        const query = (rawQuery || '').trim();
+        el.searchClearBtn.classList.toggle('hidden', query.length === 0);
+
+        if (!state.activeBook || query.length < 2) {
+          el.searchStatus.textContent = 'Aramak için en az 2 karakter yaz.';
+          el.searchResults.innerHTML = '';
+          return;
+        }
+
+        const myToken = ++searchToken;
+        const lowerQ = query.toLocaleLowerCase('tr-TR');
+        const total = state.activeBook.totalPages;
+        el.searchStatus.textContent = 'Kitap taranıyor...';
+        el.searchResults.innerHTML = '';
+
+        const matches = [];
+        for (let p = 1; p <= total; p++) {
+          if (myToken !== searchToken) return;
+          const paras = await extractParagraphs(p);
+          const fullText = paras.join(' ');
+          const lowerFull = fullText.toLocaleLowerCase('tr-TR');
+          let idx = lowerFull.indexOf(lowerQ);
+          while (idx !== -1) {
+            const start = Math.max(0, idx - 36);
+            const end = Math.min(fullText.length, idx + query.length + 52);
+            const before = escapeHtml(fullText.slice(start, idx));
+            const hit = escapeHtml(fullText.slice(idx, idx + query.length));
+            const after = escapeHtml(fullText.slice(idx + query.length, end));
+            const snippet = `${start > 0 ? '...' : ''}${before}<mark class="search-hl">${hit}</mark>${after}${end < fullText.length ? '...' : ''}`;
+            matches.push({ page: p, snippet });
+            if (matches.length >= 80) break;
+            idx = lowerFull.indexOf(lowerQ, idx + query.length);
           }
-        });
+          if (matches.length >= 80) break;
+        }
 
-        el.libThemeBtn.addEventListener('click', () => {
-          const idx = THEMES.indexOf(state.settings.theme);
-          state.settings.theme = THEMES[(idx + 1) % THEMES.length];
-          saveSettings();
-          applySettings();
-        });
+        if (myToken !== searchToken) return;
 
-        el.libContent.addEventListener('click', (e) => {
-          const delBtn = e.target.closest('[data-delete-id]');
-          if (delBtn) {
-            e.stopPropagation();
-            const id = delBtn.dataset.deleteId;
-            const book = state.books.find(b => b.id === id);
-            state.pendingDeleteId = id;
-            el.confirmText.textContent = `"${book ? book.title : 'Bu kitap'}" kalıcı olarak silinsin mi?`;
-            el.confirmModal.classList.remove('hidden');
-            return;
-          }
-          const card = e.target.closest('[data-open-id]');
-          if (card) {
-            openBook(card.dataset.openId);
-          }
-        });
+        if (!matches.length) {
+          el.searchStatus.textContent = `"${query}" için sonuç bulunamadı.`;
+          el.searchResults.innerHTML = '';
+          return;
+        }
 
-        el.confirmCancelBtn.addEventListener('click', () => {
-          state.pendingDeleteId = null;
-          el.confirmModal.classList.add('hidden');
-        });
-        el.confirmOkBtn.addEventListener('click', async () => {
-          if (state.pendingDeleteId) {
-            await dbDeleteBook(state.pendingDeleteId);
-            state.books = state.books.filter(b => b.id !== state.pendingDeleteId);
-            state.pendingDeleteId = null;
-            renderLibrary();
-            showToast('Kitap silindi.');
-          }
-          el.confirmModal.classList.add('hidden');
-        });
+        el.searchStatus.textContent = `${matches.length}${matches.length === 80 ? '+' : ''} eşleşme bulundu`;
+        el.searchResults.innerHTML = matches.map(m => `
+          <button data-search-jump="${m.page}" type="button" class="w-full text-left elevated border rounded-xl p-3 text-xs space-y-1 hover:border-indigo-400/50 transition">
+            <span class="font-semibold block" style="color: var(--accent);">Sayfa ${m.page}</span>
+            <span class="block text-muted leading-relaxed">${m.snippet}</span>
+          </button>
+        `).join('');
+      }
 
-        let dragCounter = 0;
-        window.addEventListener('dragenter', (e) => {
-          e.preventDefault();
-          dragCounter++;
-          el.dropOverlay.classList.remove('hidden');
-        });
-        window.addEventListener('dragover', (e) => e.preventDefault());
-        window.addEventListener('dragleave', () => {
-          dragCounter = Math.max(0, dragCounter - 1);
-          if (dragCounter === 0) el.dropOverlay.classList.add('hidden');
-        });
-        window.addEventListener('drop', (e) => {
-          e.preventDefault();
-          dragCounter = 0;
-          el.dropOverlay.classList.add('hidden');
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-            handleFiles(e.dataTransfer.files);
-          }
-        });
-
-        el.backToLibBtn.addEventListener('click', closeReader);
-
-        el.bookmarkBtn.addEventListener('click', async () => {
-          const b = state.currentBook;
-          if (!b) return;
-          if (!Array.isArray(b.bookmarks)) b.bookmarks = [];
-          const p = b.currentPage || 1;
-          const idx = b.bookmarks.indexOf(p);
-          if (idx === -1) {
-            b.bookmarks.push(p);
-            showToast(`Sayfa ${p} yer imlerine eklendi.`);
+      function exportNotes(fmt) {
+        if (!state.activeNotes.length) return showToast('İndirilecek not yok.');
+        const sorted = [...state.activeNotes].sort((a, b) => a.page - b.page);
+        const title = state.activeBook.title;
+        let out = fmt === 'md' ? `# ${title} — Notlar\n\n` : `${title} — Notlar\n${'='.repeat(36)}\n\n`;
+        sorted.forEach(item => {
+          if (fmt === 'md') {
+            out += `### Sayfa ${item.page}\n`;
+            if (item.quote) out += `> ${item.quote}\n\n`;
+            if (item.note) out += `${item.note}\n\n`;
           } else {
-            b.bookmarks.splice(idx, 1);
-            showToast(`Sayfa ${p} yer iminden kaldırıldı.`);
-          }
-          updateNavUI();
-          renderBookmarksTab();
-          await dbSaveBook(b);
-        });
-
-        el.modeBtn.addEventListener('click', () => {
-          if (!state.currentBook) return;
-          if (state.currentBook.isSample) {
-            showToast('Örnek taslak yalnızca Akışkan Modda görüntülenir.');
-            return;
-          }
-          state.mode = state.mode === 'reflow' ? 'original' : 'reflow';
-          updateModeUI();
-          renderCurrentPage();
-          showToast(state.mode === 'original' ? 'Orijinal Sayfa Modu' : 'Akışkan E-Kitap Modu');
-        });
-
-        el.panelBtn.addEventListener('click', () => {
-          renderNotesTab();
-          renderBookmarksTab();
-          openDrawer(el.toolsDrawer, false);
-        });
-
-        el.settingsBtn.addEventListener('click', () => openDrawer(el.settingsDrawer, true));
-        el.closeToolsBtn.addEventListener('click', closeAllDrawers);
-        el.closeSettingsBtn.addEventListener('click', closeAllDrawers);
-        el.drawerBackdrop.addEventListener('click', closeAllDrawers);
-
-        document.querySelectorAll('.drawer-tab').forEach(tab => {
-          tab.addEventListener('click', () => {
-            const name = tab.dataset.tab;
-            document.querySelectorAll('.drawer-tab').forEach(t => t.classList.toggle('active', t === tab));
-            document.getElementById('tab-notes').classList.toggle('hidden', name !== 'notes');
-            document.getElementById('tab-bookmarks').classList.toggle('hidden', name !== 'bookmarks');
-            document.getElementById('tab-search').classList.toggle('hidden', name !== 'search');
-          });
-        });
-
-        el.prevPageBtn.addEventListener('click', () => {
-          if (state.currentBook) goToPage((state.currentBook.currentPage || 1) - 1);
-        });
-        el.nextPageBtn.addEventListener('click', () => {
-          if (state.currentBook) goToPage((state.currentBook.currentPage || 1) + 1);
-        });
-        el.pageSlider.addEventListener('input', (e) => {
-          const val = Number(e.target.value);
-          const total = state.currentBook ? state.currentBook.totalPages : 1;
-          el.navStatus.textContent = `${val}/${total} · %${calcPercent(val, total)}`;
-        });
-        el.pageSlider.addEventListener('change', (e) => {
-          goToPage(Number(e.target.value));
-        });
-
-        el.readerStage.addEventListener('click', (e) => {
-          const sel = window.getSelection();
-          if (sel && sel.toString().trim().length > 1) return;
-          if (e.target.closest('button, input, textarea')) return;
-
-          const x = e.clientX;
-          const w = window.innerWidth;
-          if (x < w * 0.18) {
-            if (state.currentBook) goToPage((state.currentBook.currentPage || 1) - 1);
-          } else if (x > w * 0.82) {
-            if (state.currentBook) goToPage((state.currentBook.currentPage || 1) + 1);
-          } else {
-            state.focusMode = !state.focusMode;
-            el.readerView.classList.toggle('focus-mode', state.focusMode);
+            out += `[Sayfa ${item.page}]\n`;
+            if (item.quote) out += `"${item.quote}"\n`;
+            if (item.note) out += `Not: ${item.note}\n`;
+            out += '\n';
           }
         });
+        const url = URL.createObjectURL(new Blob([out], { type: 'text/plain;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title.replace(/\s+/g, '_')}_notlar.${fmt}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`.${fmt} indirildi`);
+      }
 
-        el.readerStage.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) {
-            state.touchStartX = e.touches[0].clientX;
-            state.touchStartY = e.touches[0].clientY;
-          }
-        }, { passive: true });
+      function openNoteModal({ mode, quote = '', color = 'yellow', note = '', id = null }) {
+        state.modalMode = mode;
+        state.editingNoteId = id;
+        state.modalColor = color;
+        el.noteInput.value = note;
+        el.noteModal.classList.remove('hidden');
 
-        el.readerStage.addEventListener('touchend', (e) => {
-          if (!state.currentBook || e.changedTouches.length !== 1) return;
-          const dx = e.changedTouches[0].clientX - state.touchStartX;
-          const dy = e.changedTouches[0].clientY - state.touchStartY;
-          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx < 0) goToPage((state.currentBook.currentPage || 1) + 1);
-            else goToPage((state.currentBook.currentPage || 1) - 1);
-          }
-        }, { passive: true });
+        el.noteModalTitle.textContent = mode === 'pageNote'
+          ? `Sayfa ${state.activeBook.currentPage} Notu`
+          : (mode === 'edit' ? 'Notu Düzenle' : 'İşaret ve Not');
+        el.noteModalQuote.classList.toggle('hidden', !quote);
+        el.noteModalQuote.textContent = quote ? `“${quote}”` : '';
+        el.noteModalColors.classList.toggle('hidden', !quote);
+        el.deleteNoteBtn.classList.toggle('hidden', mode !== 'edit');
+        updateModalColors();
+        setTimeout(() => el.noteInput.focus(), 40);
+      }
 
-        window.addEventListener('keydown', (e) => {
-          if (!state.currentBook) return;
-          if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-          if (e.key === 'ArrowRight') goToPage((state.currentBook.currentPage || 1) + 1);
-          else if (e.key === 'ArrowLeft') goToPage((state.currentBook.currentPage || 1) - 1);
-          else if (e.key === 'Escape') closeAllDrawers();
+      function updateModalColors() {
+        document.querySelectorAll('.mcolor-btn').forEach(b => {
+          const on = b.dataset.mcolor === state.modalColor;
+          b.style.borderColor = on ? 'var(--accent)' : 'var(--border-subtle)';
+          b.style.backgroundColor = on ? 'var(--accent-soft)' : 'transparent';
         });
+      }
 
-        document.addEventListener('mouseup', () => setTimeout(checkTextSelection, 10));
-        document.addEventListener('touchend', () => setTimeout(checkTextSelection, 60));
+      // =========================================================
+      // 10) OLAY DİNLEYİCİLERİ (TÜM BUTONLAR %100 BAĞLI)
+      // =========================================================
+      const THEME_ORDER = ['dark', 'navy', 'sepia', 'light'];
+      const THEME_LABELS = { dark: 'Yumuşak Koyu', navy: 'Gece Mavisi', sepia: 'Sıcak Krem', light: 'Sade Açık' };
 
-        el.selectionBar.addEventListener('click', async (e) => {
-          const dot = e.target.closest('.hl-dot');
-          if (!dot || !state.pendingSelectionText || !state.currentBook) return;
-          const b = state.currentBook;
-          if (!Array.isArray(b.notes)) b.notes = [];
-          b.notes.push({
-            id: 'n-' + Date.now(),
-            page: b.currentPage || 1,
-            quote: state.pendingSelectionText,
-            color: dot.dataset.color,
-            note: '',
-            createdAt: Date.now()
-          });
-          await dbSaveBook(b);
-          window.getSelection().removeAllRanges();
+      $('homeThemeBtn').addEventListener('click', () => {
+        const nextIdx = (THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length;
+        state.theme = THEME_ORDER[nextIdx];
+        applyAppearance();
+        showToast(`Tema: ${THEME_LABELS[state.theme]}`);
+      });
+
+      $('homeAddBtn').addEventListener('click', () => el.pdfFileInput.click());
+      $('emptyUploadBtn').addEventListener('click', () => el.pdfFileInput.click());
+      $('emptySampleBtn').addEventListener('click', addAndOpenSampleBook);
+
+      el.pdfFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) addPdfFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      // Ana Menü Sürükle-Bırak
+      let dragCounter = 0;
+      document.addEventListener('dragenter', (e) => {
+        if (state.view !== 'home') return;
+        e.preventDefault();
+        dragCounter++;
+        el.dragOverlay.classList.remove('hidden');
+      });
+      document.addEventListener('dragover', (e) => {
+        if (state.view !== 'home') return;
+        e.preventDefault();
+      });
+      document.addEventListener('dragleave', (e) => {
+        if (state.view !== 'home') return;
+        dragCounter--;
+        if (dragCounter <= 0) { dragCounter = 0; el.dragOverlay.classList.add('hidden'); }
+      });
+      document.addEventListener('drop', (e) => {
+        if (state.view !== 'home') return;
+        e.preventDefault();
+        dragCounter = 0;
+        el.dragOverlay.classList.add('hidden');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          addPdfFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Kitap Kartı Açma & Silme (Event Delegation)
+      function handleBookCardClick(e) {
+        const delBtn = e.target.closest('[data-del-book]');
+        if (delBtn) {
+          e.stopPropagation();
+          const book = state.books.find(b => b.id === delBtn.dataset.delBook);
+          if (!book) return;
+          state.pendingDeleteId = book.id;
+          el.deleteModalText.textContent = `"${book.title}" kitabı ve tüm notları kalıcı olarak silinecek. Emin misin?`;
+          el.deleteModal.classList.remove('hidden');
+          return;
+        }
+        const card = e.target.closest('[data-open-book]');
+        if (card) openBook(card.dataset.openBook);
+      }
+
+      el.continueReadingCard.addEventListener('click', handleBookCardClick);
+      el.booksGrid.addEventListener('click', handleBookCardClick);
+
+      $('cancelDeleteBtn').addEventListener('click', () => {
+        state.pendingDeleteId = null;
+        el.deleteModal.classList.add('hidden');
+      });
+
+      $('confirmDeleteBtn').addEventListener('click', async () => {
+        if (!state.pendingDeleteId) return;
+        const delId = state.pendingDeleteId;
+        state.pendingDeleteId = null;
+        el.deleteModal.classList.add('hidden');
+        await dbDeleteBook(delId);
+        deleteBookNotes(delId);
+        deleteBookBookmarks(delId);
+        if (state.activeBook && state.activeBook.id === delId) {
+          state.activeBook = null;
+          state.pdfDoc = null;
+        }
+        await loadLibrary();
+        showToast('Kitap silindi');
+      });
+
+      // Okuyucu Üst Çubuk
+      $('backToHomeBtn').addEventListener('click', async () => {
+        await persistProgress();
+        showHomeView();
+      });
+
+      el.bookmarkBtn.addEventListener('click', toggleBookmark);
+
+      $('toggleModeBtn').addEventListener('click', () => {
+        state.mode = state.mode === 'fluid' ? 'original' : 'fluid';
+        applyAppearance();
+        renderCurrentPage();
+        showToast(state.mode === 'fluid' ? 'Akışkan Mod' : 'Orijinal Sayfa Modu');
+      });
+
+      $('openPanelBtn').addEventListener('click', () => openDrawer('panel'));
+      $('openSettingsBtn').addEventListener('click', () => openDrawer('settings'));
+
+      // Orijinal Mod Zoom
+      $('zoomOutBtn').addEventListener('click', () => {
+        state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2));
+        renderCurrentPage();
+      });
+      $('zoomInBtn').addEventListener('click', () => {
+        state.zoom = Math.min(2.2, +(state.zoom + 0.15).toFixed(2));
+        renderCurrentPage();
+      });
+
+      // Yüzen Alt Menü
+      el.prevPageBtn.addEventListener('click', () => {
+        if (state.activeBook && state.activeBook.currentPage > 1) {
+          goToPage(state.activeBook.currentPage - 1);
+        }
+      });
+
+      el.nextPageBtn.addEventListener('click', () => {
+        if (state.activeBook && state.activeBook.currentPage < state.activeBook.totalPages) {
+          goToPage(state.activeBook.currentPage + 1);
+        }
+      });
+
+      el.pageSlider.addEventListener('input', (e) => {
+        if (!state.activeBook) return;
+        const val = parseInt(e.target.value, 10) || 1;
+        const pct = calcPercent(val, state.activeBook.totalPages);
+        el.pageIndicator.textContent = `${val} / ${state.activeBook.totalPages} · %${pct}`;
+      });
+
+      el.pageSlider.addEventListener('change', (e) => {
+        goToPage(e.target.value);
+      });
+
+      // Tap Zones (Sol %18: Önceki | Sağ %18: Sonraki | Orta %64: Odak Modu)
+      el.readerContentArea.addEventListener('click', (e) => {
+        if (isAnyOverlayOpen()) return;
+        if (e.target.closest('button') || e.target.closest('mark') || e.target.closest('input')) return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) return;
+
+        const ratio = e.clientX / window.innerWidth;
+        if (ratio <= 0.18) {
+          if (state.activeBook && state.activeBook.currentPage > 1) goToPage(state.activeBook.currentPage - 1);
+        } else if (ratio >= 0.82) {
+          if (state.activeBook && state.activeBook.currentPage < state.activeBook.totalPages) goToPage(state.activeBook.currentPage + 1);
+        } else {
+          el.body.classList.toggle('focus-mode');
+        }
+      });
+
+      // Dokunmatik Yatay Kaydırma (Swipe)
+      let touchStartX = 0;
+      let touchStartY = 0;
+      el.readerContentArea.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      el.readerContentArea.addEventListener('touchend', (e) => {
+        if (!state.activeBook || state.view !== 'reader' || isAnyOverlayOpen()) return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) return;
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 60 && Math.abs(dy) < 45) {
+          if (dx < 0 && state.activeBook.currentPage < state.activeBook.totalPages) {
+            goToPage(state.activeBook.currentPage + 1);
+          } else if (dx > 0 && state.activeBook.currentPage > 1) {
+            goToPage(state.activeBook.currentPage - 1);
+          }
+        }
+      }, { passive: true });
+
+      // Çekmece Kapatma & Sekmeler
+      el.drawerBackdrop.addEventListener('click', closeAllDrawers);
+      document.querySelectorAll('[data-close-drawers]').forEach(btn => {
+        btn.addEventListener('click', closeAllDrawers);
+      });
+      document.querySelectorAll('[data-drawer-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchDrawerTab(btn.dataset.drawerTab));
+      });
+
+      // Ayarlar Çekmecesi Dinleyicileri
+      document.querySelectorAll('.theme-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.themeOpt;
+          applyAppearance();
+        });
+      });
+      document.querySelectorAll('.font-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.font = btn.dataset.fontOpt;
+          applyAppearance();
+        });
+      });
+      el.fontSizeSlider.addEventListener('input', (e) => {
+        state.fontSize = Number(e.target.value);
+        applyAppearance();
+      });
+      el.lineHeightSlider.addEventListener('input', (e) => {
+        state.lineHeight = Number(e.target.value);
+        applyAppearance();
+      });
+      el.textWidthSlider.addEventListener('input', (e) => {
+        state.textWidth = Number(e.target.value);
+        applyAppearance();
+      });
+      el.canvasFilterToggle.addEventListener('change', (e) => {
+        state.canvasFilter = e.target.checked;
+        applyAppearance();
+      });
+
+      // Metin Seçimi & Vurgular
+      document.addEventListener('mouseup', () => setTimeout(checkSelection, 20));
+      document.addEventListener('touchend', () => setTimeout(checkSelection, 80));
+
+      el.selectionBar.querySelectorAll('[data-hl]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          addHighlight(b.dataset.hl);
+        });
+      });
+
+      $('hlNoteBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!state.pendingQuote) return;
+        const q = state.pendingQuote;
+        el.selectionBar.classList.add('hidden');
+        openNoteModal({ mode: 'highlightNote', quote: q, color: 'yellow' });
+      });
+
+      el.fluidText.addEventListener('click', (e) => {
+        const m = e.target.closest('mark[data-hl-id]');
+        if (!m) return;
+        e.stopPropagation();
+        const item = state.activeNotes.find(a => a.id === m.dataset.hlId);
+        if (item) openNoteModal({ mode: 'edit', quote: item.quote, color: item.color, note: item.note, id: item.id });
+      });
+
+      // Notlar, Yer İmleri, Arama Olayları
+      $('addPageNoteBtn').addEventListener('click', () => {
+        closeAllDrawers();
+        openNoteModal({ mode: 'pageNote' });
+      });
+      $('closeNoteModalBtn').addEventListener('click', () => el.noteModal.classList.add('hidden'));
+      $('cancelNoteBtn').addEventListener('click', () => el.noteModal.classList.add('hidden'));
+
+      document.querySelectorAll('.mcolor-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.modalColor = b.dataset.mcolor;
+          updateModalColors();
+        });
+      });
+
+      $('saveNoteBtn').addEventListener('click', async () => {
+        const txt = el.noteInput.value.trim();
+        if (state.modalMode === 'pageNote') {
+          if (!txt) return showToast('Lütfen bir not yaz.');
+          state.activeNotes.unshift({ id: 'note_' + Date.now(), type: 'note', page: state.activeBook.currentPage, note: txt });
+          saveBookNotes(state.activeBook.id, state.activeNotes);
+          renderNotesList();
+          showToast('Not eklendi');
+        } else if (state.modalMode === 'highlightNote') {
+          await addHighlight(state.modalColor, txt);
+        } else if (state.modalMode === 'edit' && state.editingNoteId) {
+          const item = state.activeNotes.find(a => a.id === state.editingNoteId);
+          if (item) {
+            item.note = txt;
+            if (item.type === 'highlight') item.color = state.modalColor;
+            saveBookNotes(state.activeBook.id, state.activeNotes);
+            renderNotesList();
+            await renderCurrentPage();
+            showToast('Güncellendi');
+          }
+        }
+        el.noteModal.classList.add('hidden');
+      });
+
+      el.deleteNoteBtn.addEventListener('click', async () => {
+        if (!state.editingNoteId) return;
+        state.activeNotes = state.activeNotes.filter(a => a.id !== state.editingNoteId);
+        saveBookNotes(state.activeBook.id, state.activeNotes);
+        renderNotesList();
+        await renderCurrentPage();
+        el.noteModal.classList.add('hidden');
+        showToast('Silindi');
+      });
+
+      el.notesList.addEventListener('click', async (e) => {
+        const del = e.target.closest('[data-note-del]');
+        if (del) {
+          state.activeNotes = state.activeNotes.filter(a => a.id !== del.dataset.noteDel);
+          saveBookNotes(state.activeBook.id, state.activeNotes);
+          renderNotesList();
+          await renderCurrentPage();
+          return;
+        }
+        const jmp = e.target.closest('[data-note-jump]');
+        if (jmp) { closeAllDrawers(); goToPage(jmp.dataset.noteJump); }
+      });
+
+      $('exportMdBtn').addEventListener('click', () => exportNotes('md'));
+      $('exportTxtBtn').addEventListener('click', () => exportNotes('txt'));
+
+      el.bookmarksList.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-bm-del]');
+        if (del) {
+          const page = parseInt(del.dataset.bmDel, 10);
+          state.activeBookmarks = state.activeBookmarks.filter(b => b.page !== page);
+          saveBookBookmarks(state.activeBook.id, state.activeBookmarks);
+          updateBookmarkBtn();
+          renderBookmarksList();
+          return;
+        }
+        const jmp = e.target.closest('[data-bm-jump]');
+        if (jmp) { closeAllDrawers(); goToPage(jmp.dataset.bmJump); }
+      });
+
+      let searchTimer = null;
+      el.searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => runBookSearch(e.target.value), 250);
+      });
+
+      el.searchClearBtn.addEventListener('click', () => {
+        el.searchInput.value = '';
+        runBookSearch('');
+        el.searchInput.focus();
+      });
+
+      el.searchResults.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-search-jump]');
+        if (!btn) return;
+        state.tempSearchHighlight = el.searchInput.value.trim();
+        closeAllDrawers();
+        goToPage(btn.dataset.searchJump);
+      });
+
+      // Klavye Kısayolları
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'Escape') {
+          el.body.classList.remove('focus-mode');
+          closeAllDrawers();
+          el.deleteModal.classList.add('hidden');
+          el.noteModal.classList.add('hidden');
           hideSelectionBar();
-          renderCurrentPage();
-          showToast('Cümle işaretlendi.');
-        });
+        }
+        if (state.view === 'reader' && state.activeBook && !isAnyOverlayOpen()) {
+          if (e.key === 'ArrowRight') goToPage(state.activeBook.currentPage + 1);
+          if (e.key === 'ArrowLeft') goToPage(state.activeBook.currentPage - 1);
+        }
+      });
 
-        el.addPageNoteBtn.addEventListener('click', async () => {
-          const b = state.currentBook;
-          const text = el.pageNoteInput.value.trim();
-          if (!b || !text) return;
-          if (!Array.isArray(b.notes)) b.notes = [];
-          b.notes.push({
-            id: 'n-' + Date.now(),
-            page: b.currentPage || 1,
-            quote: '',
-            color: 'yellow',
-            note: text,
-            createdAt: Date.now()
-          });
-          el.pageNoteInput.value = '';
-          await dbSaveBook(b);
-          renderNotesTab();
-          showToast('Not eklendi.');
-        });
-
-        el.toolsDrawer.addEventListener('click', async (e) => {
-          const b = state.currentBook;
-          if (!b) return;
-
-          const delNote = e.target.closest('[data-del-note]');
-          if (delNote) {
-            e.stopPropagation();
-            b.notes = (b.notes || []).filter(n => n.id !== delNote.dataset.delNote);
-            await dbSaveBook(b);
-            renderNotesTab();
-            renderCurrentPage();
-            return;
-          }
-
-          const delBm = e.target.closest('[data-del-bm]');
-          if (delBm) {
-            e.stopPropagation();
-            const p = Number(delBm.dataset.delBm);
-            b.bookmarks = (b.bookmarks || []).filter(x => x !== p);
-            await dbSaveBook(b);
-            updateNavUI();
-            renderBookmarksTab();
-            return;
-          }
-
-          const jump = e.target.closest('[data-jump-page]');
-          if (jump) {
-            const p = Number(jump.dataset.jumpPage);
-            if (!jump.dataset.searchJump) state.activeSearchTerm = '';
-            closeAllDrawers();
-            b.currentPage = p;
-            renderCurrentPage();
-          }
-        });
-
-        el.searchRunBtn.addEventListener('click', runBookSearch);
-        el.searchInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') runBookSearch();
-        });
-        el.exportMdBtn.addEventListener('click', () => exportNotes('md'));
-        el.exportTxtBtn.addEventListener('click', () => exportNotes('txt'));
-
-        document.querySelectorAll('[data-theme-pick]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.settings.theme = btn.dataset.themePick;
-            saveSettings();
-            applySettings();
-          });
-        });
-
-        document.querySelectorAll('[data-font-pick]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.settings.font = btn.dataset.fontPick;
-            saveSettings();
-            applySettings();
-          });
-        });
-
-        const onSizeChange = (e) => {
-          state.settings.size = Number(e.target.value);
-          saveSettings();
-          applySettings();
-        };
-        const onLhChange = (e) => {
-          state.settings.lh = Number(e.target.value);
-          saveSettings();
-          applySettings();
-        };
-        const onWidthChange = (e) => {
-          state.settings.widthPct = Number(e.target.value);
-          saveSettings();
-          applySettings();
-        };
-
-        el.rangeSize.addEventListener('input', onSizeChange);
-        el.rangeSize.addEventListener('change', onSizeChange);
-        el.rangeLh.addEventListener('input', onLhChange);
-        el.rangeLh.addEventListener('change', onLhChange);
-        el.rangeWidth.addEventListener('input', onWidthChange);
-        el.rangeWidth.addEventListener('change', onWidthChange);
-
-        el.toggleCanvasDark.addEventListener('change', (e) => {
-          state.settings.canvasDarkFilter = e.target.checked;
-          saveSettings();
-          applySettings();
-        });
-      }
-
-      async function init() {
-        applySettings();
-        bindEvents();
-        state.db = await openDB();
-        state.books = await dbGetAllBooks();
-        renderLibrary();
-      }
-
-      init();
-    })();
+      // =========================================================
+      // 11) BAŞLATMA
+      // =========================================================
+      loadPrefs();
+      applyAppearance();
+      loadLibrary();
+    });
   </script>
 </body>
 </html>
