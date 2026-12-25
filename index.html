@@ -17,77 +17,93 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
-    /* 4 Göz Yormayan, %100 Opak Tema */
+    /* 4 Göz Yormayan, %100 Opak Tema + Kitap Sayfası Tonları */
     :root,
     [data-theme="dark"] {
-      --bg-main: #181a20;
-      --surface-solid: #22252e;
-      --bg-elevated: #2b303c;
-      --text-main: #e5e7eb;
-      --text-muted: #9ca3af;
-      --border-subtle: #333947;
+      --bg-main: #16181e;
+      --surface-solid: #21242d;
+      --bg-elevated: #2a2f3b;
+      --page-bg: #1c1f27;
+      --page-border: #2a2f3b;
+      --page-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+      --page-spine: rgba(0, 0, 0, 0.28);
+      --text-main: #e3e6ec;
+      --text-muted: #98a0b0;
+      --border-subtle: #323846;
       --accent: #818cf8;
       --accent-solid: #6366f1;
       --accent-soft: #2a2e45;
-      --hl-yellow: rgba(250, 204, 21, 0.28);
+      --hl-yellow: rgba(250, 204, 21, 0.26);
       --hl-yellow-b: #eab308;
-      --hl-coral: rgba(251, 113, 133, 0.28);
+      --hl-coral: rgba(251, 113, 133, 0.26);
       --hl-coral-b: #f43f5e;
-      --hl-purple: rgba(192, 132, 252, 0.28);
+      --hl-purple: rgba(192, 132, 252, 0.26);
       --hl-purple-b: #a855f7;
     }
 
     [data-theme="navy"] {
-      --bg-main: #111827;
-      --surface-solid: #1e293b;
-      --bg-elevated: #28354a;
+      --bg-main: #0f1624;
+      --surface-solid: #1b2538;
+      --bg-elevated: #25334a;
+      --page-bg: #151f30;
+      --page-border: #26354d;
+      --page-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+      --page-spine: rgba(0, 0, 0, 0.34);
       --text-main: #e2e8f0;
       --text-muted: #94a3b8;
-      --border-subtle: #334155;
+      --border-subtle: #314059;
       --accent: #60a5fa;
       --accent-solid: #3b82f6;
       --accent-soft: #1d3354;
-      --hl-yellow: rgba(250, 204, 21, 0.28);
+      --hl-yellow: rgba(250, 204, 21, 0.26);
       --hl-yellow-b: #eab308;
-      --hl-coral: rgba(251, 113, 133, 0.28);
+      --hl-coral: rgba(251, 113, 133, 0.26);
       --hl-coral-b: #f43f5e;
-      --hl-purple: rgba(192, 132, 252, 0.28);
+      --hl-purple: rgba(192, 132, 252, 0.26);
       --hl-purple-b: #a855f7;
     }
 
     [data-theme="sepia"] {
-      --bg-main: #f4efe6;
-      --surface-solid: #eae1d2;
-      --bg-elevated: #dfd3bf;
-      --text-main: #2d261e;
-      --text-muted: #6e6050;
-      --border-subtle: #d4c5ae;
+      --bg-main: #ebe3d5;
+      --surface-solid: #e4d9c7;
+      --bg-elevated: #d9ccb6;
+      --page-bg: #f7f2e7;
+      --page-border: #dfd3be;
+      --page-shadow: 0 10px 28px rgba(45, 38, 30, 0.09);
+      --page-spine: rgba(92, 70, 44, 0.14);
+      --text-main: #2c241b;
+      --text-muted: #706252;
+      --border-subtle: #d2c3aa;
       --accent: #9a5b2c;
       --accent-solid: #9a5b2c;
       --accent-soft: #e2d1bc;
-      --hl-yellow: rgba(234, 179, 8, 0.34);
+      --hl-yellow: rgba(234, 179, 8, 0.32);
       --hl-yellow-b: #ca8a04;
-      --hl-coral: rgba(244, 63, 94, 0.24);
+      --hl-coral: rgba(244, 63, 94, 0.22);
       --hl-coral-b: #e11d48;
-      --hl-purple: rgba(168, 85, 247, 0.24);
+      --hl-purple: rgba(168, 85, 247, 0.22);
       --hl-purple-b: #9333ea;
     }
 
     [data-theme="light"] {
-      --bg-main: #f8f9fa;
+      --bg-main: #f1f3f6;
       --surface-solid: #ffffff;
-      --bg-elevated: #eef0f4;
+      --bg-elevated: #eceff4;
+      --page-bg: #ffffff;
+      --page-border: #e1e5ec;
+      --page-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+      --page-spine: rgba(15, 23, 42, 0.08);
       --text-main: #1f2328;
       --text-muted: #656d76;
       --border-subtle: #d8dee4;
       --accent: #4f46e5;
       --accent-solid: #4f46e5;
       --accent-soft: #eef2ff;
-      --hl-yellow: rgba(253, 224, 71, 0.5);
+      --hl-yellow: rgba(253, 224, 71, 0.48);
       --hl-yellow-b: #ca8a04;
-      --hl-coral: rgba(253, 164, 175, 0.5);
+      --hl-coral: rgba(253, 164, 175, 0.48);
       --hl-coral-b: #e11d48;
-      --hl-purple: rgba(216, 180, 254, 0.5);
+      --hl-purple: rgba(216, 180, 254, 0.48);
       --hl-purple-b: #9333ea;
     }
 
@@ -137,20 +153,100 @@
       background-color: var(--bg-elevated);
     }
 
+    /* Kitap Sayfası Görünümü (Sade Kâğıt & İnce Cilt Derinliği) */
+    .book-sheet {
+      background-color: var(--page-bg);
+      border: 1px solid var(--page-border);
+      border-radius: 14px;
+      box-shadow: var(--page-shadow), inset 10px 0 18px -14px var(--page-spine);
+      padding: 22px 20px 26px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 640px) {
+      .book-sheet {
+        border-radius: 16px;
+        padding: 38px 48px 34px;
+      }
+    }
+
     /* Okuyucu Tipografi */
     .font-serif-reader { font-family: 'Lora', Georgia, serif; }
     .font-sans-reader { font-family: 'Inter', system-ui, sans-serif; }
 
     .reader-text p {
-      margin: 0 0 1.2em 0;
+      margin: 0 0 1.15em 0;
       word-break: break-word;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+    }
+
+    /* Basılı Kitap Dizgisi (Satır Başı Girintisi + İki Yana Yaslı + Türkçe Tireleme) */
+    .reader-text.book-typography {
+      text-align: justify;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      text-rendering: optimizeLegibility;
+    }
+
+    .reader-text.book-typography p {
+      text-indent: 1.55em;
+      margin: 0 0 0.48em 0;
+    }
+
+    .reader-text.book-typography p.no-indent {
+      text-indent: 0;
+    }
+
+    .reader-text h2.book-chapter {
+      text-align: center;
+      text-indent: 0;
+      font-weight: 600;
+      font-size: 1.08em;
+      letter-spacing: 0.06em;
+      line-height: 1.4;
+      margin: 0.4em 0 1.35em 0;
+      opacity: 0.94;
+    }
+
+    .reader-text h2.book-chapter + p {
+      text-indent: 0;
+    }
+
+    /* Yumuşak Sayfa Çevirme Animasyonu */
+    @keyframes pageTurnNext {
+      from {
+        opacity: 0.15;
+        transform: translateX(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes pageTurnPrev {
+      from {
+        opacity: 0.15;
+        transform: translateX(-16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .turn-next {
+      animation: pageTurnNext 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .turn-prev {
+      animation: pageTurnPrev 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Vurgular */
     mark.hl {
       color: inherit;
-      padding: 0.05em 0.14em;
+      padding: 0.04em 0.12em;
       border-radius: 4px;
       cursor: pointer;
     }
@@ -282,7 +378,7 @@
     </header>
 
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
-      <!-- Boş Durum Kartı (İlk açılışta asla boş kalmaz) -->
+      <!-- Boş Durum Kartı -->
       <section id="emptyState" class="max-w-lg mx-auto mt-6 sm:mt-10 surface border-2 border-dashed rounded-3xl p-7 sm:p-10 text-center space-y-5">
         <div class="w-14 h-14 rounded-2xl elevated border mx-auto flex items-center justify-center" style="color: var(--accent);">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
@@ -315,7 +411,7 @@
         <!-- Öne Çıkan Kart (En son açılan kitap) -->
         <div id="continueReadingCard"></div>
 
-        <!-- Diğer Kitaplar (Yalnızca 2+ kitap varsa görünür; üstteki tekrar etmez) -->
+        <!-- Diğer Kitaplar -->
         <div id="otherBooksWrap" class="hidden space-y-3 pt-1">
           <h3 class="text-sm font-semibold tracking-tight text-muted">Diğer Kitaplar</h3>
           <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
@@ -386,21 +482,28 @@
       </div>
     </header>
 
-    <!-- Okuma Alanı (110px alt boşluk) -->
-    <main id="readerContentArea" class="flex-1 w-full pt-20 pb-[110px] px-4 sm:px-6 flex flex-col items-center">
+    <!-- Okuma Alanı -->
+    <main id="readerContentArea" class="flex-1 w-full pt-[68px] sm:pt-20 pb-[110px] px-2.5 sm:px-6 flex flex-col items-center">
       <!-- Yükleniyor -->
       <div id="loadingBox" class="hidden py-16 text-center">
         <div class="w-7 h-7 border-2 rounded-full animate-spin mx-auto mb-3" style="border-color: var(--accent); border-top-color: transparent;"></div>
         <p class="text-xs text-muted">Sayfa hazırlanıyor...</p>
       </div>
 
-      <!-- Akışkan E-Kitap Modu -->
-      <article id="fluidWrap" class="w-full mx-auto">
-        <div class="flex items-center justify-between text-xs text-muted pb-2.5 mb-5 border-b" style="border-color: var(--border-subtle);">
-          <span id="fluidPageLabel">Sayfa 1</span>
-          <span class="hidden sm:inline">Vurgulamak için metin seç</span>
+      <!-- Akışkan Kitap Sayfası -->
+      <article id="fluidWrap" class="book-sheet w-full mx-auto">
+        <!-- Kitap Üst Bilgisi (Silik Başlık) -->
+        <div class="text-center pb-3 mb-6 border-b" style="border-color: var(--page-border);">
+          <span id="bookRunningTitle" class="block text-[11px] font-serif-reader uppercase tracking-[0.14em] text-muted opacity-70 truncate px-2"></span>
         </div>
-        <div id="fluidText" class="reader-text font-serif-reader"></div>
+
+        <!-- Sayfa Metni -->
+        <div id="fluidText" class="reader-text font-serif-reader book-typography"></div>
+
+        <!-- Kitap Alt Bilgisi (Ortalanmış Sade Sayfa Numarası) -->
+        <div class="mt-8 pt-4 text-center">
+          <span id="bookFooterPage" class="text-xs font-serif-reader text-muted opacity-70 tracking-wider">— 1 —</span>
+        </div>
       </article>
 
       <!-- Orijinal Sayfa (Canvas) Modu -->
@@ -502,7 +605,7 @@
             <span class="truncate">Gece Mavisi</span>
           </button>
           <button data-theme-opt="sepia" type="button" class="theme-opt flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium">
-            <span class="w-3.5 h-3.5 rounded-full border border-black/15 flex-shrink-0" style="background:#f4efe6;"></span>
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15 flex-shrink-0" style="background:#f7f2e7;"></span>
             <span class="truncate">Sıcak Krem</span>
           </button>
           <button data-theme-opt="light" type="button" class="theme-opt flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium">
@@ -548,8 +651,12 @@
         <input id="textWidthSlider" type="range" min="540" max="900" step="20" value="720" class="slim-slider w-full" />
       </div>
 
-      <!-- Orijinal Sayfa Koyu Tema Filtresi -->
-      <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+      <!-- Kitap Dizgisi & Orijinal Sayfa Filtresi -->
+      <div class="pt-3 border-t space-y-3" style="border-color: var(--border-subtle);">
+        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+          <span>Kitap Dizgisi (Girinti &amp; Yasla)</span>
+          <input id="bookTypographyToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+        </label>
         <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
           <span>Koyu Tema Filtresi (Orijinal)</span>
           <input id="canvasFilterToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
@@ -819,6 +926,7 @@
         drawerTab: 'notes',
         pageTextCache: {},
         tempSearchHighlight: '',
+        pageTurnDir: 0,
         pdfDoc: null,
         mode: 'fluid',
         zoom: 1.0,
@@ -827,6 +935,7 @@
         fontSize: 19,
         lineHeight: 1.8,
         textWidth: 720,
+        bookTypography: true,
         canvasFilter: true,
         pendingQuote: null,
         pendingDeleteId: null,
@@ -857,7 +966,8 @@
         notesBadge: $('notesBadge'),
         loadingBox: $('loadingBox'),
         fluidWrap: $('fluidWrap'),
-        fluidPageLabel: $('fluidPageLabel'),
+        bookRunningTitle: $('bookRunningTitle'),
+        bookFooterPage: $('bookFooterPage'),
         fluidText: $('fluidText'),
         originalWrap: $('originalWrap'),
         pdfCanvas: $('pdfCanvas'),
@@ -885,6 +995,7 @@
         lineHeightVal: $('lineHeightVal'),
         textWidthSlider: $('textWidthSlider'),
         textWidthVal: $('textWidthVal'),
+        bookTypographyToggle: $('bookTypographyToggle'),
         canvasFilterToggle: $('canvasFilterToggle'),
         selectionBar: $('selectionBar'),
         deleteModal: $('deleteModal'),
@@ -925,6 +1036,28 @@
         return Math.min(100, Math.round((cur / total) * 100));
       }
 
+      function isChapterHeading(text) {
+        const t = String(text || '').trim();
+        if (!t || t.length > 68) return false;
+        if (/^(BÖLÜM|Bölüm|KISIM|Kısım|PART|Part|CHAPTER|Chapter|ÖNSÖZ|Önsöz|SONSÖZ|Sonsöz|PROLOG|EPİLOG)\b/.test(t)) {
+          return true;
+        }
+        // Kısa, tamamen büyük harfli ve nokta ile bitmeyen başlıklar
+        if (t.length <= 44 && !/[.!?…"”]$/.test(t) && t === t.toLocaleUpperCase('tr-TR') && /[A-ZÇĞİÖŞÜ]/.test(t)) {
+          return true;
+        }
+        return false;
+      }
+
+      function triggerTurnAnimation(targetEl) {
+        if (!targetEl || !state.pageTurnDir) return;
+        const cls = state.pageTurnDir > 0 ? 'turn-next' : 'turn-prev';
+        state.pageTurnDir = 0;
+        targetEl.classList.remove('turn-next', 'turn-prev');
+        void targetEl.offsetWidth;
+        targetEl.classList.add(cls);
+      }
+
       const COVER_PALETTES = [
         { bg: '#1e293b', spine: '#334155', accent: '#60a5fa' },
         { bg: '#241b35', spine: '#382a54', accent: '#a78bfa' },
@@ -952,6 +1085,7 @@
           lineHeight: state.lineHeight,
           textWidth: state.textWidth,
           mode: state.mode,
+          bookTypography: state.bookTypography,
           canvasFilter: state.canvasFilter
         }));
       }
@@ -965,6 +1099,7 @@
           if (p.lineHeight) state.lineHeight = Number(p.lineHeight);
           if (p.textWidth) state.textWidth = Number(p.textWidth);
           if (p.mode) state.mode = p.mode;
+          if (typeof p.bookTypography === 'boolean') state.bookTypography = p.bookTypography;
           if (typeof p.canvasFilter === 'boolean') state.canvasFilter = p.canvasFilter;
         } catch (e) {}
       }
@@ -973,6 +1108,7 @@
         el.body.setAttribute('data-theme', state.theme);
         el.fluidText.classList.remove('font-serif-reader', 'font-sans-reader');
         el.fluidText.classList.add(state.font === 'serif' ? 'font-serif-reader' : 'font-sans-reader');
+        el.fluidText.classList.toggle('book-typography', state.bookTypography);
         el.fluidText.style.fontSize = state.fontSize + 'px';
         el.fluidText.style.lineHeight = String(state.lineHeight);
         el.fluidWrap.style.maxWidth = state.textWidth + 'px';
@@ -983,6 +1119,7 @@
         el.lineHeightVal.textContent = state.lineHeight.toFixed(1);
         el.textWidthSlider.value = String(state.textWidth);
         el.textWidthVal.textContent = state.textWidth + 'px';
+        el.bookTypographyToggle.checked = state.bookTypography;
 
         el.iconFluid.classList.toggle('hidden', state.mode !== 'fluid');
         el.iconOriginal.classList.toggle('hidden', state.mode === 'fluid');
@@ -1093,12 +1230,10 @@
         el.emptyState.classList.add('hidden');
         el.booksSection.classList.remove('hidden');
 
-        // Tek satırlık sade özet
         let totalNotes = 0;
         state.books.forEach(b => { totalNotes += loadBookNotes(b.id).length; });
         el.librarySummaryText.textContent = `${state.books.length} kitap · ${totalNotes} not`;
 
-        // Öne Çıkan Kart (En son açılan kitap)
         const latest = state.books[0];
         const latestPct = calcPercent(latest.currentPage, latest.totalPages);
         const pal = getBookPalette(latest.title);
@@ -1133,7 +1268,6 @@
           </div>
         `;
 
-        // Diğer Kitaplar (Yalnızca 2+ kitap varsa)
         const restBooks = state.books.slice(1);
         if (!restBooks.length) {
           el.otherBooksWrap.classList.add('hidden');
@@ -1236,6 +1370,7 @@
         state.activeBookmarks = loadBookBookmarks(book.id);
         state.pageTextCache = {};
         state.tempSearchHighlight = '';
+        state.pageTurnDir = 0;
         state.zoom = 1.0;
 
         el.searchInput.value = '';
@@ -1243,6 +1378,7 @@
         el.searchStatus.textContent = 'Aramak için en az 2 karakter yaz.';
         el.searchResults.innerHTML = '';
         el.readerTitle.textContent = book.title;
+        el.bookRunningTitle.textContent = book.title;
 
         showReaderView();
         el.loadingBox.classList.remove('hidden');
@@ -1454,31 +1590,47 @@
             el.originalWrap.classList.add('hidden');
             el.originalWrap.classList.remove('flex');
             el.fluidWrap.classList.remove('hidden');
-            el.fluidPageLabel.textContent = `Sayfa ${b.currentPage} / ${b.totalPages}`;
+            el.bookRunningTitle.textContent = b.title;
+            el.bookFooterPage.textContent = `— ${b.currentPage} —`;
+
             const paras = await extractParagraphs(b.currentPage);
             const pageHls = state.activeNotes.filter(a => a.type === 'highlight' && a.page === b.currentPage);
-            el.fluidText.innerHTML = paras.map(p => `<p>${applyHighlights(escapeHtml(p), pageHls)}</p>`).join('');
+
+            el.fluidText.innerHTML = paras.map((p, idx) => {
+              const content = applyHighlights(escapeHtml(p), pageHls);
+              if (isChapterHeading(p)) {
+                return `<h2 class="book-chapter">${content}</h2>`;
+              }
+              const isContinuation = idx === 0 && /^[a-zçğıöşü,.;:!?)]/.test(p.trim());
+              return `<p${isContinuation ? ' class="no-indent"' : ''}>${content}</p>`;
+            }).join('');
+
             if (state.tempSearchHighlight) {
               applySearchHighlightToDom(el.fluidText, state.tempSearchHighlight);
               state.tempSearchHighlight = '';
               jumpedToSearch = true;
             }
+            if (!jumpedToSearch) window.scrollTo({ top: 0, behavior: 'auto' });
+            triggerTurnAnimation(el.fluidWrap);
           } else {
             el.fluidWrap.classList.add('hidden');
             el.originalWrap.classList.remove('hidden');
             el.originalWrap.classList.add('flex');
             el.zoomVal.textContent = Math.round(state.zoom * 100) + '%';
             await renderCanvas(b.currentPage);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+            triggerTurnAnimation(el.pdfCanvas);
           }
         } finally {
           el.loadingBox.classList.add('hidden');
-          if (!jumpedToSearch) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }
 
       async function goToPage(num) {
         if (!state.activeBook) return;
+        const prev = state.activeBook.currentPage;
         const target = Math.min(Math.max(1, parseInt(num, 10) || 1), state.activeBook.totalPages);
+        state.pageTurnDir = target > prev ? 1 : (target < prev ? -1 : 0);
         state.activeBook.currentPage = target;
         await persistProgress();
         await renderCurrentPage();
@@ -1528,6 +1680,7 @@
         window.getSelection().removeAllRanges();
         hideSelectionBar();
         renderNotesList();
+        state.pageTurnDir = 0;
         await renderCurrentPage();
         showToast('İşaretlendi');
       }
@@ -1808,6 +1961,7 @@
 
       $('toggleModeBtn').addEventListener('click', () => {
         state.mode = state.mode === 'fluid' ? 'original' : 'fluid';
+        state.pageTurnDir = 0;
         applyAppearance();
         renderCurrentPage();
         showToast(state.mode === 'fluid' ? 'Akışkan Mod' : 'Orijinal Sayfa Modu');
@@ -1819,10 +1973,12 @@
       // Orijinal Mod Zoom
       $('zoomOutBtn').addEventListener('click', () => {
         state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2));
+        state.pageTurnDir = 0;
         renderCurrentPage();
       });
       $('zoomInBtn').addEventListener('click', () => {
         state.zoom = Math.min(2.2, +(state.zoom + 0.15).toFixed(2));
+        state.pageTurnDir = 0;
         renderCurrentPage();
       });
 
@@ -1927,6 +2083,10 @@
         state.textWidth = Number(e.target.value);
         applyAppearance();
       });
+      el.bookTypographyToggle.addEventListener('change', (e) => {
+        state.bookTypography = e.target.checked;
+        applyAppearance();
+      });
       el.canvasFilterToggle.addEventListener('change', (e) => {
         state.canvasFilter = e.target.checked;
         applyAppearance();
@@ -1991,6 +2151,7 @@
             if (item.type === 'highlight') item.color = state.modalColor;
             saveBookNotes(state.activeBook.id, state.activeNotes);
             renderNotesList();
+            state.pageTurnDir = 0;
             await renderCurrentPage();
             showToast('Güncellendi');
           }
@@ -2003,6 +2164,7 @@
         state.activeNotes = state.activeNotes.filter(a => a.id !== state.editingNoteId);
         saveBookNotes(state.activeBook.id, state.activeNotes);
         renderNotesList();
+        state.pageTurnDir = 0;
         await renderCurrentPage();
         el.noteModal.classList.add('hidden');
         showToast('Silindi');
@@ -2014,6 +2176,7 @@
           state.activeNotes = state.activeNotes.filter(a => a.id !== del.dataset.noteDel);
           saveBookNotes(state.activeBook.id, state.activeNotes);
           renderNotesList();
+          state.pageTurnDir = 0;
           await renderCurrentPage();
           return;
         }
