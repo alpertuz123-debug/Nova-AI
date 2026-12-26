@@ -8,10 +8,10 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter & Lora -->
+  <!-- Google Fonts: Inter, Lora, Crimson Pro, Merriweather -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
 
   <!-- PDF.js CDN (Savunmacı yükleme) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -153,6 +153,22 @@
       background-color: var(--bg-elevated);
     }
 
+    /* Kitap Kapağı Taşma Koruması */
+    .cover-box {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cover-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
     /* Kitap Sayfası Görünümü (Sade Kâğıt & İnce Cilt Derinliği) */
     .book-sheet {
       background-color: var(--page-bg);
@@ -170,8 +186,10 @@
       }
     }
 
-    /* Okuyucu Tipografi */
+    /* Okuyucu Tipografi (4 Yazı Tipi) */
     .font-serif-reader { font-family: 'Lora', Georgia, serif; }
+    .font-crimson-reader { font-family: 'Crimson Pro', Georgia, serif; }
+    .font-merriweather-reader { font-family: 'Merriweather', Georgia, serif; }
     .font-sans-reader { font-family: 'Inter', system-ui, sans-serif; }
 
     .reader-text p {
@@ -342,8 +360,9 @@
 </head>
 <body data-theme="dark" class="min-h-screen flex flex-col">
 
-  <!-- GİZLİ ÇOKLU PDF SEÇİCİ -->
+  <!-- GİZLİ DOSYA SEÇİCİLER -->
   <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" multiple class="hidden" />
+  <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
 
   <!-- ========================================================= -->
   <!-- EKRAN 1: ANA MENÜ / KİTAPLIĞIM                            -->
@@ -615,12 +634,14 @@
         </div>
       </div>
 
-      <!-- Yazı Tipi -->
+      <!-- Yazı Tipi (4 Seçenek: 3 Kitap + 1 Modern) -->
       <div>
         <p class="text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">Yazı Tipi</p>
         <div class="grid grid-cols-2 gap-2">
-          <button data-font-opt="serif" type="button" class="font-opt py-2 rounded-xl elevated border text-xs font-medium font-serif-reader">Serif (Kitap)</button>
-          <button data-font-opt="sans" type="button" class="font-opt py-2 rounded-xl elevated border text-xs font-medium font-sans-reader">Sans (Modern)</button>
+          <button data-font-opt="serif" type="button" class="font-opt py-2 px-2 rounded-xl elevated border text-xs font-medium font-serif-reader truncate">Lora (Kitap)</button>
+          <button data-font-opt="crimson" type="button" class="font-opt py-2 px-2 rounded-xl elevated border text-xs font-medium font-crimson-reader truncate">Crimson (Klasik)</button>
+          <button data-font-opt="merriweather" type="button" class="font-opt py-2 px-2 rounded-xl elevated border text-xs font-medium font-merriweather-reader truncate">Matbaa (Roman)</button>
+          <button data-font-opt="sans" type="button" class="font-opt py-2 px-2 rounded-xl elevated border text-xs font-medium font-sans-reader truncate">Inter (Modern)</button>
         </div>
       </div>
 
@@ -678,6 +699,43 @@
     </button>
     <div class="w-px h-4" style="background-color: var(--border-subtle);"></div>
     <button id="hlNoteBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-medium hover:bg-black/10">Not Ekle</button>
+  </div>
+
+  <!-- KİTAP DÜZENLE MODALI (İSİM & KAPAK ÖZELLEŞTİRME) -->
+  <div id="editBookModal" class="hidden fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4">
+    <div class="surface border rounded-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Kitabı Düzenle</h3>
+        <button id="closeEditBookBtn" type="button" class="text-muted p-1">✕</button>
+      </div>
+
+      <!-- Kitap Adı -->
+      <div class="space-y-1.5">
+        <label for="editBookTitleInput" class="block text-[11px] font-semibold text-muted uppercase tracking-wider">Kitap Adı</label>
+        <input id="editBookTitleInput" type="text" maxlength="120" placeholder="Kitap adını yaz..." class="w-full px-3 py-2.5 rounded-xl elevated border text-sm focus:outline-none" />
+      </div>
+
+      <!-- Kapak Görseli (Taşma Korumalı Önizleme) -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold text-muted uppercase tracking-wider">Kitap Kapağı</p>
+        <div class="flex items-center gap-4">
+          <div id="editBookCoverPreview" class="cover-box w-16 h-24 rounded-xl border" style="border-color: var(--border-subtle);"></div>
+          <div class="flex-1 space-y-2">
+            <button id="pickCoverBtn" type="button" class="w-full px-3 py-2 rounded-xl elevated border text-xs font-medium hover:opacity-90">
+              Galeriden Kapak Seç
+            </button>
+            <button id="removeCoverBtn" type="button" class="hidden w-full px-3 py-1.5 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
+              Varsayılana Dön
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="cancelEditBookBtn" type="button" class="px-4 py-2 rounded-xl elevated border text-xs font-medium">Vazgeç</button>
+        <button id="saveEditBookBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--accent-solid);">Kaydet</button>
+      </div>
+    </div>
   </div>
 
   <!-- KİTAP SİLME ONAY MODALI -->
@@ -917,6 +975,13 @@
       // =========================================================
       // 4) UYGULAMA DURUMU & DOM REFERANSLARI
       // =========================================================
+      const FONT_CLASSES = {
+        serif: 'font-serif-reader',
+        crimson: 'font-crimson-reader',
+        merriweather: 'font-merriweather-reader',
+        sans: 'font-sans-reader'
+      };
+
       const state = {
         view: 'home',
         books: [],
@@ -939,6 +1004,8 @@
         canvasFilter: true,
         pendingQuote: null,
         pendingDeleteId: null,
+        editingBookId: null,
+        editingCoverDataUrl: null,
         modalMode: 'pageNote',
         editingNoteId: null,
         modalColor: 'yellow'
@@ -948,6 +1015,7 @@
       const el = {
         body: document.body,
         pdfFileInput: $('pdfFileInput'),
+        coverFileInput: $('coverFileInput'),
         viewHome: $('view-home'),
         viewReader: $('view-reader'),
         emptyState: $('emptyState'),
@@ -998,6 +1066,10 @@
         bookTypographyToggle: $('bookTypographyToggle'),
         canvasFilterToggle: $('canvasFilterToggle'),
         selectionBar: $('selectionBar'),
+        editBookModal: $('editBookModal'),
+        editBookTitleInput: $('editBookTitleInput'),
+        editBookCoverPreview: $('editBookCoverPreview'),
+        removeCoverBtn: $('removeCoverBtn'),
         deleteModal: $('deleteModal'),
         deleteModalText: $('deleteModalText'),
         noteModal: $('noteModal'),
@@ -1042,7 +1114,6 @@
         if (/^(BÖLÜM|Bölüm|KISIM|Kısım|PART|Part|CHAPTER|Chapter|ÖNSÖZ|Önsöz|SONSÖZ|Sonsöz|PROLOG|EPİLOG)\b/.test(t)) {
           return true;
         }
-        // Kısa, tamamen büyük harfli ve nokta ile bitmeyen başlıklar
         if (t.length <= 44 && !/[.!?…"”]$/.test(t) && t === t.toLocaleUpperCase('tr-TR') && /[A-ZÇĞİÖŞÜ]/.test(t)) {
           return true;
         }
@@ -1075,6 +1146,56 @@
         return COVER_PALETTES[hash % COVER_PALETTES.length];
       }
 
+      function renderCoverMarkup(title, coverDataUrl) {
+        if (coverDataUrl) {
+          return `<img src="${coverDataUrl}" alt="${escapeHtml(title)} kapağı" />`;
+        }
+        const pal = getBookPalette(title);
+        return `
+          <svg viewBox="0 0 64 96" class="w-full h-full block" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="0" width="64" height="96" fill="${pal.bg}" />
+            <rect x="0" y="0" width="10" height="96" fill="${pal.spine}" />
+            <rect x="18" y="22" width="34" height="4" rx="2" fill="${pal.accent}" opacity="0.88" />
+            <rect x="18" y="32" width="24" height="3" rx="1.5" fill="#ffffff" opacity="0.35" />
+            <rect x="18" y="76" width="16" height="3" rx="1.5" fill="#ffffff" opacity="0.25" />
+          </svg>
+        `;
+      }
+
+      // Galeriden seçilen kapağı optimize et (taşmayı önler, depolamayı şişirmez)
+      function processCoverImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Dosya okunamadı'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Görsel yüklenemedi'));
+            img.onload = () => {
+              const maxSide = 480;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxSide || h > maxSide) {
+                const ratio = Math.min(maxSide / w, maxSide / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              try {
+                resolve(canvas.toDataURL('image/jpeg', 0.82));
+              } catch (e) {
+                resolve(reader.result);
+              }
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
       // Tercihler
       const PREFS_KEY = 'kitapligim_prefs_v2';
       function savePrefs() {
@@ -1094,7 +1215,7 @@
         try {
           const p = JSON.parse(safeGetItem(PREFS_KEY, '{}'));
           if (p.theme) state.theme = p.theme;
-          if (p.font) state.font = p.font;
+          if (p.font && FONT_CLASSES[p.font]) state.font = p.font;
           if (p.fontSize) state.fontSize = Number(p.fontSize);
           if (p.lineHeight) state.lineHeight = Number(p.lineHeight);
           if (p.textWidth) state.textWidth = Number(p.textWidth);
@@ -1106,8 +1227,11 @@
 
       function applyAppearance() {
         el.body.setAttribute('data-theme', state.theme);
-        el.fluidText.classList.remove('font-serif-reader', 'font-sans-reader');
-        el.fluidText.classList.add(state.font === 'serif' ? 'font-serif-reader' : 'font-sans-reader');
+
+        // 4 yazı tipinden aktif olanı uygula
+        Object.values(FONT_CLASSES).forEach(cls => el.fluidText.classList.remove(cls));
+        el.fluidText.classList.add(FONT_CLASSES[state.font] || FONT_CLASSES.serif);
+
         el.fluidText.classList.toggle('book-typography', state.bookTypography);
         el.fluidText.style.fontSize = state.fontSize + 'px';
         el.fluidText.style.lineHeight = String(state.lineHeight);
@@ -1139,6 +1263,7 @@
         document.querySelectorAll('.font-opt').forEach(b => {
           const on = b.dataset.fontOpt === state.font;
           b.style.borderColor = on ? 'var(--accent)' : 'var(--border-subtle)';
+          b.style.backgroundColor = on ? 'var(--accent-soft)' : 'var(--bg-elevated)';
         });
 
         savePrefs();
@@ -1151,7 +1276,8 @@
         return (
           !el.drawerBackdrop.classList.contains('hidden') ||
           !el.deleteModal.classList.contains('hidden') ||
-          !el.noteModal.classList.contains('hidden')
+          !el.noteModal.classList.contains('hidden') ||
+          !el.editBookModal.classList.contains('hidden')
         );
       }
 
@@ -1212,7 +1338,7 @@
       }
 
       // =========================================================
-      // 7) ANA MENÜ: KİTAPLIK YÖNETİMİ
+      // 7) ANA MENÜ: KİTAPLIK YÖNETİMİ & DÜZENLEME
       // =========================================================
       async function loadLibrary() {
         const all = await dbGetAllBooks();
@@ -1236,18 +1362,11 @@
 
         const latest = state.books[0];
         const latestPct = calcPercent(latest.currentPage, latest.totalPages);
-        const pal = getBookPalette(latest.title);
 
         el.continueReadingCard.innerHTML = `
           <div data-open-book="${latest.id}" class="surface border rounded-2xl p-4 sm:p-5 cursor-pointer transition-colors hover:border-indigo-400/60 flex items-center gap-4">
-            <div class="w-14 h-20 sm:w-16 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 border" style="border-color: var(--border-subtle);">
-              <svg viewBox="0 0 64 96" class="w-full h-full block" aria-hidden="true">
-                <rect x="0" y="0" width="64" height="96" fill="${pal.bg}" />
-                <rect x="0" y="0" width="10" height="96" fill="${pal.spine}" />
-                <rect x="18" y="22" width="34" height="4" rx="2" fill="${pal.accent}" opacity="0.88" />
-                <rect x="18" y="32" width="24" height="3" rx="1.5" fill="#ffffff" opacity="0.35" />
-                <rect x="18" y="76" width="16" height="3" rx="1.5" fill="#ffffff" opacity="0.25" />
-              </svg>
+            <div class="cover-box w-14 h-20 sm:w-16 sm:h-24 rounded-xl border" style="border-color: var(--border-subtle);">
+              ${renderCoverMarkup(latest.title, latest.coverDataUrl)}
             </div>
             <div class="min-w-0 flex-1 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
@@ -1255,11 +1374,18 @@
                   <h2 class="text-sm sm:text-base font-bold truncate">${escapeHtml(latest.title)}</h2>
                   <p class="text-xs text-muted mt-1">Sayfa ${latest.currentPage} / ${latest.totalPages} · %${latestPct}</p>
                 </div>
-                <button data-del-book="${latest.id}" type="button" title="Kitabı Sil" class="w-8 h-8 rounded-lg text-muted hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                  </svg>
-                </button>
+                <div class="flex items-center gap-0.5 flex-shrink-0">
+                  <button data-edit-book="${latest.id}" type="button" title="Adı / Kapağı Düzenle" class="w-8 h-8 rounded-lg text-muted hover:text-indigo-400 hover:bg-indigo-500/10 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    </svg>
+                  </button>
+                  <button data-del-book="${latest.id}" type="button" title="Kitabı Sil" class="w-8 h-8 rounded-lg text-muted hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
               </div>
               <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
                 <div class="h-full rounded-full transition-all duration-300" style="width: ${latestPct}%; background-color: var(--accent-solid);"></div>
@@ -1278,21 +1404,29 @@
         el.otherBooksWrap.classList.remove('hidden');
         el.booksGrid.innerHTML = restBooks.map(book => {
           const pct = calcPercent(book.currentPage, book.totalPages);
-          const bp = getBookPalette(book.title);
           return `
-            <div data-open-book="${book.id}" class="surface border rounded-2xl overflow-hidden cursor-pointer transition-colors hover:border-indigo-400/60 flex">
-              <div class="w-1.5 flex-shrink-0" style="background-color: ${bp.accent};"></div>
-              <div class="flex-1 min-w-0 p-4 flex flex-col justify-between gap-3">
-                <div class="flex items-start justify-between gap-2 min-w-0">
+            <div data-open-book="${book.id}" class="surface border rounded-2xl p-3.5 cursor-pointer transition-colors hover:border-indigo-400/60 flex items-center gap-3">
+              <div class="cover-box w-11 h-16 rounded-lg border" style="border-color: var(--border-subtle);">
+                ${renderCoverMarkup(book.title, book.coverDataUrl)}
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+                <div class="flex items-start justify-between gap-1.5 min-w-0">
                   <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-semibold truncate">${escapeHtml(book.title)}</h3>
-                    <p class="text-xs text-muted mt-1">Sayfa ${book.currentPage} / ${book.totalPages} · %${pct}</p>
+                    <p class="text-xs text-muted mt-0.5">Sayfa ${book.currentPage} / ${book.totalPages} · %${pct}</p>
                   </div>
-                  <button data-del-book="${book.id}" type="button" title="Kitabı Sil" class="w-8 h-8 rounded-lg text-muted hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                    </svg>
-                  </button>
+                  <div class="flex items-center gap-0.5 flex-shrink-0">
+                    <button data-edit-book="${book.id}" type="button" title="Adı / Kapağı Düzenle" class="w-7 h-7 rounded-lg text-muted hover:text-indigo-400 hover:bg-indigo-500/10 flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                      </svg>
+                    </button>
+                    <button data-del-book="${book.id}" type="button" title="Kitabı Sil" class="w-7 h-7 rounded-lg text-muted hover:text-rose-400 hover:bg-rose-500/10 flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
                 <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
                   <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: var(--accent-solid);"></div>
@@ -1301,6 +1435,29 @@
             </div>
           `;
         }).join('');
+      }
+
+      function updateEditCoverPreview() {
+        const title = el.editBookTitleInput.value.trim() || 'Kitap';
+        el.editBookCoverPreview.innerHTML = renderCoverMarkup(title, state.editingCoverDataUrl);
+        el.removeCoverBtn.classList.toggle('hidden', !state.editingCoverDataUrl);
+      }
+
+      function openEditBookModal(bookId) {
+        const book = state.books.find(b => b.id === bookId);
+        if (!book) return;
+        state.editingBookId = book.id;
+        state.editingCoverDataUrl = book.coverDataUrl || null;
+        el.editBookTitleInput.value = book.title || '';
+        updateEditCoverPreview();
+        el.editBookModal.classList.remove('hidden');
+        setTimeout(() => el.editBookTitleInput.focus(), 40);
+      }
+
+      function closeEditBookModal() {
+        state.editingBookId = null;
+        state.editingCoverDataUrl = null;
+        el.editBookModal.classList.add('hidden');
       }
 
       async function addPdfFiles(fileList) {
@@ -1327,6 +1484,7 @@
             const record = {
               id: 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               title: cleanTitle,
+              coverDataUrl: null,
               isSample: false,
               totalPages: pdfDoc.numPages,
               currentPage: 1,
@@ -1348,6 +1506,7 @@
         const record = {
           id: 'sample_' + Date.now(),
           title: 'Karanlık Sokak (Örnek Roman)',
+          coverDataUrl: null,
           isSample: true,
           totalPages: SAMPLE_BOOK_PAGES.length,
           currentPage: 1,
@@ -1884,6 +2043,65 @@
         e.target.value = '';
       });
 
+      // Kitap Düzenleme Modalı Olayları
+      $('pickCoverBtn').addEventListener('click', () => el.coverFileInput.click());
+
+      el.coverFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Lütfen bir görsel dosyası seç.');
+          return;
+        }
+        try {
+          state.editingCoverDataUrl = await processCoverImage(file);
+          updateEditCoverPreview();
+        } catch (err) {
+          showToast('Görsel yüklenemedi.');
+        }
+      });
+
+      el.removeCoverBtn.addEventListener('click', () => {
+        state.editingCoverDataUrl = null;
+        updateEditCoverPreview();
+      });
+
+      el.editBookTitleInput.addEventListener('input', () => {
+        if (!state.editingCoverDataUrl) updateEditCoverPreview();
+      });
+
+      $('closeEditBookBtn').addEventListener('click', closeEditBookModal);
+      $('cancelEditBookBtn').addEventListener('click', closeEditBookModal);
+
+      $('saveEditBookBtn').addEventListener('click', async () => {
+        if (!state.editingBookId) return;
+        const newTitle = el.editBookTitleInput.value.trim();
+        if (!newTitle) {
+          showToast('Kitap adı boş olamaz.');
+          return;
+        }
+        const book = await dbGetBook(state.editingBookId);
+        if (!book) {
+          closeEditBookModal();
+          return;
+        }
+        book.title = newTitle;
+        book.coverDataUrl = state.editingCoverDataUrl || null;
+        await dbPutBook(book);
+
+        if (state.activeBook && state.activeBook.id === book.id) {
+          state.activeBook.title = book.title;
+          state.activeBook.coverDataUrl = book.coverDataUrl;
+          el.readerTitle.textContent = book.title;
+          el.bookRunningTitle.textContent = book.title;
+        }
+
+        closeEditBookModal();
+        await loadLibrary();
+        showToast('Kitap güncellendi');
+      });
+
       // Ana Menü Sürükle-Bırak
       let dragCounter = 0;
       document.addEventListener('dragenter', (e) => {
@@ -1911,8 +2129,14 @@
         }
       });
 
-      // Kitap Kartı Açma & Silme (Event Delegation)
+      // Kitap Kartı Açma, Düzenleme & Silme (Event Delegation)
       function handleBookCardClick(e) {
+        const editBtn = e.target.closest('[data-edit-book]');
+        if (editBtn) {
+          e.stopPropagation();
+          openEditBookModal(editBtn.dataset.editBook);
+          return;
+        }
         const delBtn = e.target.closest('[data-del-book]');
         if (delBtn) {
           e.stopPropagation();
@@ -2227,6 +2451,7 @@
         if (e.key === 'Escape') {
           el.body.classList.remove('focus-mode');
           closeAllDrawers();
+          closeEditBookModal();
           el.deleteModal.classList.add('hidden');
           el.noteModal.classList.add('hidden');
           hideSelectionBar();
